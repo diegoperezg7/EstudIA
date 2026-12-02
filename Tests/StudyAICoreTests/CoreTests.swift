@@ -219,6 +219,10 @@ import Testing
         let hit = text(call(#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"buscar","arguments":{"texto":"lote economico"}}}"#))
         #expect(hit.contains("1:15"))
     }
+
+    @Test func negativeLimitDoesNotCrash() {
+        #expect(text(call(#"{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"listar_clases","arguments":{"limite":-5}}}"#)).contains("id: 1"))
+    }
 }
 
 @Suite struct SlideTests {

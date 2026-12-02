@@ -109,7 +109,8 @@ import SwiftData
                 lecture.notesMarkdown = out.notesMarkdown
                 if let summary = out.summary {
                     lecture.summary = summary
-                    lecture.reviewQuestions = out.reviewQuestions
+                    // Si las preguntas fallaron, se quedan las que hubiera: volver a generar nunca las borra.
+                    if !out.reviewQuestions.isEmpty { lecture.reviewQuestions = out.reviewQuestions }
                     lecture.summaryEdited = false
                 }
                 // Solo si Ana no le ha puesto nombre: su título nunca se pisa.
@@ -122,6 +123,11 @@ import SwiftData
                     notes.append(regenerating && lecture.summary != nil
                         ? "El resumen no se pudo volver a generar y se mantiene el anterior; los apuntes sí son nuevos."
                         : "El resumen no se pudo generar; los apuntes sí.")
+                }
+                if out.summary != nil, out.reviewQuestions.isEmpty {
+                    notes.append(lecture.reviewQuestions.isEmpty
+                        ? "Las preguntas de repaso no se pudieron generar."
+                        : "Las preguntas de repaso no se pudieron volver a generar y se mantienen las anteriores.")
                 }
                 if let reason = out.fallbackReason {
                     notes.append("Se generó con el modelo del Mac porque el de la nube no respondió (\(reason)).")

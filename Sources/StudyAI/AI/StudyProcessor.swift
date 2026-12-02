@@ -198,7 +198,7 @@ enum StudyAI {
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
-                NSLog("StudyAI: la idea central falló: \(error)")
+                NSLog("%@", "StudyAI: la idea central falló: \(error)")
             }
         }
         let summary = summaryMarkdown(overview: overview?.overview ?? "", sections: sections, reminders: notes.flatMap(\.reminders))
@@ -221,7 +221,7 @@ enum StudyAI {
             var splittable = isSafetyRefusal(error)
             if case .exceededContextWindowSize = error { splittable = true }
             guard splittable, depth < 2, block.count > 600 else {
-                NSLog("StudyAI: bloque omitido: \(error)")
+                NSLog("%@", "StudyAI: bloque omitido: \(error)")
                 return nil
             }
             let halves = Chunker.chunk(block, maxChars: block.count / 2 + 1)
@@ -266,7 +266,7 @@ enum StudyAI {
                 } catch is CancellationError {
                     throw CancellationError()
                 } catch {
-                    NSLog("StudyAI: los temas de la parte \(i + 1) fallaron: \(error)")
+                    NSLog("%@", "StudyAI: los temas de la parte \(i + 1) fallaron: \(error)")
                 }
             }
             out += made ?? group.map { ($0.title, Array($0.keyPoints.prefix(4))) }
@@ -327,7 +327,7 @@ enum StudyAI {
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
-                NSLog("StudyAI: el modelo en la nube falló, sigo con el del Mac: \(error)")
+                NSLog("%@", "StudyAI: el modelo en la nube falló, sigo con el del Mac: \(error)")
                 run.fallbackReason = error.localizedDescription
                 run.engine = .local
             }

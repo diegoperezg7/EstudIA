@@ -99,7 +99,7 @@ public struct MCPServer {
         let inSubject = lib.filter { l in subject.map { Self.fold(l.subject ?? "sin asignatura").contains($0) } ?? true }
         switch name {
         case "listar_clases":
-            let limit = a["limite"] as? Int ?? 30
+            let limit = max(1, a["limite"] as? Int ?? 30) // un límite negativo haría caer prefix()
             guard !inSubject.isEmpty else { return ("No hay clases" + (subject == nil ? "." : " de esa asignatura."), false) }
             return (inSubject.prefix(limit).map { l in
                 "- id: \(l.id) · «\(l.title)» · \(l.subject ?? "Sin asignatura") · \(Self.day(l.date)) · \(TimeFormat.clock(l.duration))"
