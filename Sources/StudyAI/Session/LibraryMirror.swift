@@ -22,8 +22,9 @@ import SwiftData
         }
     }
 
-    /// Id corto y estable para que ChatGPT la nombre: el instante en que se creó.
-    static func id(_ l: Lecture) -> String { String(Int(l.createdAt.timeIntervalSince1970)) }
+    /// Id corto y estable para que ChatGPT la nombre: el instante en que se creó, en milisegundos
+    /// (en segundos, varias clases importadas a la vez compartían id).
+    static func id(_ l: Lecture) -> String { String(Int(l.createdAt.timeIntervalSince1970 * 1000)) }
 
     static func export(_ context: ModelContext) {
         let lectures = (try? context.fetch(FetchDescriptor<Lecture>())) ?? []

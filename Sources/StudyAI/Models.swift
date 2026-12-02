@@ -168,7 +168,7 @@ enum Store {
             }
         } catch {
             // Sin anotar la versión: se vuelve a intentar en el próximo arranque.
-            NSLog("StudyAI: no se pudo copiar la biblioteca antes de actualizar: \(error)")
+            NSLog("%@", "StudyAI: no se pudo copiar la biblioteca antes de actualizar: \(error)")
             return
         }
         UserDefaults.standard.set(current, forKey: key)

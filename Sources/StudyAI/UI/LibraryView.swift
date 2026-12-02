@@ -144,7 +144,7 @@ struct LibraryView: View {
                 let began = Date()
                 for (action, at) in steps.sorted(by: { $0.1 < $1.1 }) {
                     try? await Task.sleep(for: .seconds(max(0, at - Date().timeIntervalSince(began))))
-                    NSLog("StudyAI guion: \(action) a los \(Int(Date().timeIntervalSince(began))) s")
+                    NSLog("%@", "StudyAI guion: \(action) a los \(Int(Date().timeIntervalSince(began))) s")
                     switch action {
                     case "pause": session.pause()
                     case "resume": session.resume()

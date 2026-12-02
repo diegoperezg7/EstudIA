@@ -82,6 +82,8 @@ enum StartProblem: Equatable {
     /// El último párrafo guardado, por si el siguiente trozo es su continuación. nil tras un hueco de audio.
     @ObservationIgnored private var lastParagraph: TranscriptSegment?
     @ObservationIgnored private var detectTask: Task<Void, Never>?
+    /// Mientras se graba, el Mac no se duerme por inactividad (la pantalla sí puede apagarse).
+    @ObservationIgnored private var sleepGuard: NSObjectProtocol?
     /// Segundos de audio con los que se vuelve a intentar decidir el idioma (si no hubo voz suficiente).
     @ObservationIgnored private var detectAt = 25.0
     private static let detectGiveUp = 150.0
@@ -153,6 +155,8 @@ enum StartProblem: Equatable {
         recordedBefore = 0
         runningSince = .now
         phase = .recording
+        sleepGuard = ProcessInfo.processInfo.beginActivity(options: [.idleSystemSleepDisabled, .userInitiated],
+                                                           reason: "Grabando una clase")
         startTicking()
         if watchSpeakers { startWatchingSpeakers() }
         RecordingIndicators.show(session: self)
@@ -283,6 +287,9 @@ enum StartProblem: Equatable {
     }
 
     private func reset() {
+        if let sleepGuard { ProcessInfo.processInfo.endActivity(sleepGuard) }
+        sleepGuard = nil
+        stats.withLock { $0.detecting = false; $0.pending = []; $0.pendingSeconds = 0 }
         speakerTask = nil
         speakerSamples = []
         lastParagraph = nil
@@ -305,7 +312,7 @@ enum StartProblem: Equatable {
         if error.isUserStoppedCapture {
             await finish()
         } else {
-            NSLog("StudyAI: captura detenida: \(error)")
+            NSLog("%@", "StudyAI: captura detenida: \(error)")
             await reconnect()
         }
     }
@@ -347,7 +354,7 @@ enum StartProblem: Equatable {
                 if wasPaused { phase = .paused } else { resumeClock(); phase = .recording }
                 return
             } catch {
-                NSLog("StudyAI: reintento de captura fallido: \(error)")
+                NSLog("%@", "StudyAI: reintento de captura fallido: \(error)")
             }
         }
         phase = .failed("Se perdió el audio del sistema. Lo transcrito hasta ahora está guardado.")
@@ -362,7 +369,9 @@ enum StartProblem: Equatable {
         drainSegments()
         // Tras un reinicio ya no se puede repetir el audio del principio: la detección se da por cerrada.
         timeOffset += stats.withLock { s in
-            defer { s.fedSeconds = 0; s.transcriberFailed = false; s.detecting = false; s.pending = [] }
+            // transcriberFailed sigue a true hasta que el nuevo arranque: si este reinicio falla,
+            // el siguiente «Reintentar» vuelve a reiniciar el transcriptor en vez de solo la captura.
+            defer { s.fedSeconds = 0; s.detecting = false; s.pending = [] }
             return s.fedSeconds
         }
         let gapAt = timeOffset
@@ -375,7 +384,7 @@ enum StartProblem: Equatable {
             self.transcriber = transcriber
             self.capture = capture
             addSegment(start: gapAt, end: gapAt, text: "la transcripción se reinició", isGap: true)
-            stats.withLock { $0.paused = false }
+            stats.withLock { $0.paused = false; $0.transcriberFailed = false }
             resumeClock()
             phase = .recording
         } catch {
@@ -451,7 +460,12 @@ enum StartProblem: Equatable {
     }
 
     private func switchLanguage(to detected: ClassLanguage?) async {
-        guard let lecture, phase == .recording || phase == .paused, stats.withLock({ $0.detecting }) else { return }
+        guard let lecture, phase == .recording || phase == .paused, stats.withLock({ $0.detecting }) else {
+            // La captura se cortó mientras se detectaba: se deja el idioma supuesto y se suelta el audio guardado,
+            // que si no seguiría creciendo en memoria el resto de la clase.
+            stats.withLock { $0.detecting = false; $0.pending = []; $0.pendingSeconds = 0 }
+            return
+        }
         guard let detected else {
             // Sin voz suficiente (sala de espera, música de entrada) o sin el modelo del otro idioma todavía:
             // se vuelve a probar con 25 s más de audio, hasta un tope.
@@ -468,7 +482,7 @@ enum StartProblem: Equatable {
             stats.withLock { $0.detecting = false; $0.pending = [] }
             return
         }
-        NSLog("StudyAI: la clase es en \(detected.name), cambio de idioma")
+        NSLog("%@", "StudyAI: la clase es en \(detected.name), cambio de idioma")
         let previous = language
         language = detected
         let fresh = LiveTranscriber()
@@ -482,7 +496,7 @@ enum StartProblem: Equatable {
         do {
             try await startTranscriber(fresh)
         } catch {
-            NSLog("StudyAI: no se pudo cambiar de idioma: \(error)")
+            NSLog("%@", "StudyAI: no se pudo cambiar de idioma: \(error)")
             await keepOld()
             return
         }

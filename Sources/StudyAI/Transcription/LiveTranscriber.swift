@@ -128,7 +128,7 @@ final class LiveTranscriber: @unchecked Sendable {
                 }
             } catch is CancellationError {
             } catch {
-                NSLog("StudyAI: resultados de transcripción interrumpidos: \(error)")
+                NSLog("%@", "StudyAI: resultados de transcripción interrumpidos: \(error)")
                 if !Task.isCancelled { onFailure() }
             }
         }
