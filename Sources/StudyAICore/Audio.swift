@@ -52,6 +52,52 @@ public final class AudioResampler {
     }
 }
 
+/// Graba audio en AAC dentro de ADTS (.aac): cada trozo se puede leer solo, así que si la app se cierra en seco
+/// lo escrito hasta ahí sigue sirviendo (un .m4a sin cerrar no se puede abrir). Mono a 48 kbps, unos 20 MB por hora.
+/// El fichero se crea con el primer buffer. Se puede llamar desde cualquier cola.
+public final class AACWriter: @unchecked Sendable { // todo el estado va detrás del cerrojo
+    private struct State {
+        var file: AVAudioFile?
+        var resampler: AudioResampler?
+        var done = false
+    }
+
+    public let url: URL
+    private let state = NSLock()
+    private var s = State()
+
+    public init(url: URL) { self.url = url }
+
+    public func write(_ buffer: AVAudioPCMBuffer) {
+        state.lock(); defer { state.unlock() }
+        guard !s.done else { return }
+        do {
+            if s.file == nil {
+                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                let settings: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48_000,
+                                               AVNumberOfChannelsKey: 1, AVEncoderBitRateKey: 48_000]
+                let file = try AVAudioFile(forWriting: url, settings: settings, commonFormat: .pcmFormatFloat32, interleaved: false)
+                s.file = file
+                s.resampler = AudioResampler(outputFormat: file.processingFormat)
+            }
+            guard let converted = s.resampler?.convert(buffer), converted.frameLength > 0 else { return }
+            try s.file?.write(from: converted)
+        } catch {
+            // Sin audio guardado lo demás sigue igual: solo se pierde poder volver a transcribir.
+            NSLog("%@", "StudyAI: no se pudo guardar el audio: \(error)")
+            s.done = true
+        }
+    }
+
+    /// Termina el fichero. Lo que llegue después se ignora.
+    public func close() {
+        state.lock(); defer { state.unlock() }
+        s.file?.close()
+        s.file = nil
+        s.done = true
+    }
+}
+
 public enum AudioLevel {
     /// Nivel RMS de 0 a 1 de un buffer float32. Para otros formatos devuelve 0.
     public static func rms(_ buffer: AVAudioPCMBuffer) -> Float {

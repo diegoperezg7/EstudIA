@@ -15,10 +15,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 BIN="$(swift build -c release --arch arm64 --show-bin-path)"
 cp "$BIN/StudyAI" "$APP/Contents/MacOS/"
 cp "$BIN/EstudIAMCP" "$APP/Contents/MacOS/estudia-mcp" # servidor MCP para ChatGPT/Claude
-# Complemento local para ChatGPT (marketplace en carpeta), con su propia copia del servidor.
+# Complemento local para ChatGPT (marketplace en carpeta). Al instalarlo, la app lo apunta a Contents/MacOS/estudia-mcp:
+# una copia del servidor dentro del complemento acabaría en la caché de ChatGPT y no se actualizaría con la app.
 cp -R Resources/ChatGPTPlugin "$APP/Contents/Resources/ChatGPTPlugin"
-mkdir -p "$APP/Contents/Resources/ChatGPTPlugin/plugins/estudia/bin" # git no guarda carpetas vacías
-cp "$BIN/EstudIAMCP" "$APP/Contents/Resources/ChatGPTPlugin/plugins/estudia/bin/estudia-mcp"
 cp Resources/Info.plist "$APP/Contents/"
 PLIST="$APP/Contents/Info.plist"
 if [ -n "${STUDYAI_VERSION:-}" ]; then
@@ -54,6 +53,5 @@ SP="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
 "${SIGN[@]}" "$SP/Updater.app"
 "${SIGN[@]}" "$APP/Contents/Frameworks/Sparkle.framework"
 "${SIGN[@]}" "$APP/Contents/MacOS/estudia-mcp"
-"${SIGN[@]}" "$APP/Contents/Resources/ChatGPTPlugin/plugins/estudia/bin/estudia-mcp"
 "${SIGN[@]}" "$APP"
 echo "OK: $APP (firma: ${IDENTITY:-ad hoc})"

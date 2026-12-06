@@ -153,3 +153,18 @@ public struct MCPServer {
         (try? JSONSerialization.data(withJSONObject: obj, options: [.withoutEscapingSlashes])).flatMap { String(data: $0, encoding: .utf8) }
     }
 }
+
+/// El complemento de ChatGPT: su .mcp.json, apuntado al servidor de dentro de la app.
+public enum ChatGPTPlugin {
+    /// ChatGPT copia el complemento en su caché al instalarlo: con una ruta absoluta usa siempre el servidor de la app,
+    /// que se actualiza con ella, en lugar de una copia que se quedaría en la versión del día en que se conectó.
+    public static func mcpConfig(_ data: Data, server: String) throws -> Data {
+        guard var root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              var servers = root["mcpServers"] as? [String: Any],
+              var estudia = servers["estudia"] as? [String: Any] else { throw CocoaError(.fileReadCorruptFile) }
+        estudia["command"] = server
+        servers["estudia"] = estudia
+        root["mcpServers"] = servers
+        return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+    }
+}

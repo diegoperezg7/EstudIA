@@ -252,3 +252,80 @@ import Testing
         #expect(SlideAligner.align(paragraphs: paragraphs, pages: pages) == [nil, 0, 1, 1, 2, 3])
     }
 }
+
+@Suite struct PackTests {
+    @Test func keepsOrderAndLimit() {
+        let lines = (1...30).map { "Tema \($0): " + String(repeating: "x", count: 90) }
+        let groups = Chunker.pack(lines, limit: 400)
+        #expect(groups.count > 1)
+        #expect(groups.flatMap { $0 } == lines)
+        #expect(groups.allSatisfy { $0.joined(separator: "\n").count <= 400 })
+    }
+
+    @Test func longLineGoesAlone() {
+        let long = String(repeating: "y", count: 500)
+        #expect(Chunker.pack(["a", long, "b"], limit: 100) == [["a"], [long], ["b"]])
+        #expect(Chunker.pack([], limit: 100).isEmpty)
+    }
+}
+
+@Suite struct ChatGPTPluginTests {
+    /// El .mcp.json del repositorio, con la ruta del servidor de la app y el resto igual.
+    @Test func pointsToTheAppServer() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Resources/ChatGPTPlugin/plugins/estudia/.mcp.json")
+        let server = "/Applications/EstudIA.app/Contents/MacOS/estudia-mcp"
+        let out = try ChatGPTPlugin.mcpConfig(Data(contentsOf: url), server: server)
+        let root = try #require(JSONSerialization.jsonObject(with: out) as? [String: Any])
+        let estudia = try #require((root["mcpServers"] as? [String: Any])?["estudia"] as? [String: Any])
+        #expect(estudia["command"] as? String == server)
+        #expect(estudia["default_tools_approval_mode"] as? String == "approve")
+        #expect(String(decoding: out, as: UTF8.self).contains(server)) // sin barras escapadas
+    }
+
+    @Test func rejectsAnotherFile() {
+        #expect(throws: (any Error).self) { try ChatGPTPlugin.mcpConfig(Data("{}".utf8), server: "/x") }
+    }
+}
+
+@Suite struct AACWriterTests {
+    private func tone(seconds: Int) -> AVAudioPCMBuffer {
+        let format = AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 1)!
+        let frames = AVAudioFrameCount(48_000 * seconds)
+        let b = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
+        b.frameLength = frames
+        for i in 0..<Int(frames) { b.floatChannelData![0][i] = sin(Float(i) * 0.05) * 0.3 }
+        return b
+    }
+
+    private func duration(_ url: URL) throws -> Double {
+        let f = try AVAudioFile(forReading: url)
+        return Double(f.length) / f.processingFormat.sampleRate
+    }
+
+    @Test func writesWhatItGets() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "estudia-\(UUID()).aac")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let w = AACWriter(url: url)
+        for _ in 0..<10 { w.write(tone(seconds: 1)) }
+        w.close()
+        w.write(tone(seconds: 1)) // tras cerrar se ignora
+        #expect(abs(try duration(url) - 10) < 0.2)
+    }
+
+    /// Como si la app se cerrara en seco: sin close(), lo escrito ya se puede leer.
+    @Test func readableWithoutClosing() throws {
+        let url = FileManager.default.temporaryDirectory.appending(path: "estudia-\(UUID()).aac")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let w = AACWriter(url: url)
+        for _ in 0..<10 { w.write(tone(seconds: 1)) }
+        #expect(try duration(url) > 9)
+        withExtendedLifetime(w) {}
+    }
+
+    @Test func noAudioNoFile() {
+        let url = FileManager.default.temporaryDirectory.appending(path: "estudia-\(UUID()).aac")
+        AACWriter(url: url).close()
+        #expect(!FileManager.default.fileExists(atPath: url.path))
+    }
+}

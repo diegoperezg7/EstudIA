@@ -84,6 +84,13 @@ struct LibraryView: View {
         } message: { problem in
             Text(problem.message)
         }
+        .alert("No se pudo guardar", isPresented: Binding(
+            get: { SaveProblem.shared.message != nil }, set: { if !$0 { SaveProblem.shared.message = nil } })
+        ) {
+            Button("Aceptar", role: .cancel) {}
+        } message: {
+            Text(SaveProblem.shared.message ?? "")
+        }
         // Al empezar a grabar se abre la clase para ver la transcripción en directo.
         .onChange(of: session.lecture) { _, new in if let new { open = new } }
         .onReceive(NotificationCenter.default.publisher(for: OpenLecture.notification)) { note in

@@ -21,6 +21,19 @@ public enum Chunker {
         return chunks
     }
 
+    /// Reparte líneas enteras, en orden, en tandas que no pasan de `limit` caracteres
+    /// (una línea más larga que el límite va sola en su tanda).
+    public static func pack(_ lines: [String], limit: Int) -> [[String]] {
+        var groups: [[String]] = []
+        var size = 0
+        for line in lines {
+            if groups.isEmpty || size + line.count > limit { groups.append([]); size = 0 }
+            groups[groups.count - 1].append(line)
+            size += line.count + 1
+        }
+        return groups
+    }
+
     public static func sentences(_ text: String) -> [String] {
         var out: [String] = []
         text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { s, _, _, _ in

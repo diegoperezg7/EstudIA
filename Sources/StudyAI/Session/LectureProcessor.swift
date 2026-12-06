@@ -26,28 +26,20 @@ import SwiftData
         let lecture = Lecture(title: url.deletingPathExtension().lastPathComponent, subject: subject)
         lecture.language = language
         context.insert(lecture)
-        try? context.save()
+        context.saveReporting()
         let id = lecture.persistentModelID
         progress[id] = Progress(fraction: 0, step: "Transcribiendo")
 
         tasks[id] = Task {
-            let found = OSAllocatedUnfairLock(initialState: [(Double, Double, String)]())
             do {
                 if Prefs.autoLanguage, let audio = try? LanguageDetector.buffers(of: url),
                    let detected = await LanguageDetector.detect(audio) {
                     language = detected
                     lecture.language = detected
                 }
-                let language = language
-                // Fuera del hilo principal; la cancelación se propaga a mano porque un detached no la hereda.
-                let work = Task.detached(priority: .userInitiated) { [self] in
-                    try await Self.transcribe(url, language: language, into: found) { f in
-                        Task { @MainActor in self.progress[id] = Progress(fraction: f, step: "Transcribiendo") }
-                    }
-                }
-                let duration = try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
+                let (paragraphs, duration) = try await transcribeParagraphs(url, language: language, id: id)
                 guard !lecture.isGone else { throw CancellationError() }
-                for (s, e, text) in Paragrapher.mergeShort(found.withLock({ $0 }).map { (start: $0.0, end: $0.1, text: $0.2) }) {
+                for (s, e, text) in paragraphs {
                     let segment = TranscriptSegment(start: s, end: e, text: text)
                     segment.lecture = lecture
                     context.insert(segment)
@@ -65,10 +57,80 @@ import SwiftData
             tasks[id] = nil
             progress[id] = nil
             guard !lecture.isGone else { return }
-            try? context.save()
+            context.saveReporting()
             if lecture.status == .processing { process(lecture) }
         }
         return lecture
+    }
+
+    /// Vuelve a transcribir una clase grabada a partir de su audio guardado (por si la transcripción en directo
+    /// falló o salió mal). La transcripción anterior solo se sustituye si sale una nueva; las notas de Ana no se tocan.
+    func retranscribe(_ lecture: Lecture) {
+        let id = lecture.persistentModelID
+        guard tasks[id] == nil, let url = ClassAudio.url(of: lecture), ClassAudio.exists(for: lecture) else { return }
+        progress[id] = Progress(fraction: 0, step: "Transcribiendo")
+        let language = lecture.language
+
+        tasks[id] = Task {
+            var transcribed = false
+            do {
+                let (paragraphs, _) = try await transcribeParagraphs(url, language: language, id: id)
+                guard !lecture.isGone else { return }
+                if paragraphs.isEmpty {
+                    lecture.processingError = "No se detectó voz en el audio guardado. Se mantiene la transcripción anterior."
+                } else {
+                    replaceTranscript(of: lecture, with: paragraphs)
+                    transcribed = true
+                }
+            } catch {
+                guard !lecture.isGone else { return }
+                lecture.processingError = error is CancellationError
+                    ? nil : "No se pudo volver a transcribir: \(error.localizedDescription). Se mantiene la transcripción anterior."
+            }
+            tasks[id] = nil
+            progress[id] = nil
+            guard !lecture.isGone else { return }
+            context.saveReporting()
+            guard transcribed else { return }
+            if lecture.summaryEdited {
+                // Lo añadido desde el chat no se pisa sin preguntar: Ana lo rehace con «Volver a generar».
+                lecture.processingError = "Transcripción rehecha. El resumen tiene texto añadido desde el chat: vuelve a generarlo cuando quieras."
+                context.saveReporting()
+            } else {
+                process(lecture)
+            }
+        }
+    }
+
+    /// Cambia los párrafos por los nuevos. Las marcas de hueco se quedan (el audio guardado no tiene esos tramos)
+    /// y quién habla se toma de los párrafos de antes que caen en el mismo momento.
+    private func replaceTranscript(of lecture: Lecture, with paragraphs: [(start: Double, end: Double, text: String)]) {
+        let old = lecture.segments.filter { !$0.isGap }
+        let speakers = old.flatMap { s in s.speaker.map { [(time: s.start, name: $0), (time: s.end, name: $0)] } ?? [] }
+        for s in old { context.delete(s) }
+        for p in paragraphs {
+            let segment = TranscriptSegment(start: p.start, end: p.end, text: p.text)
+            segment.speaker = SpeakerVision.speaker(from: speakers, start: p.start, end: p.end)
+            segment.lecture = lecture
+            context.insert(segment)
+        }
+        lecture.liveDraft = nil
+        lecture.processingError = nil
+    }
+
+    /// Transcribe un fichero fuera del hilo principal, con progreso. Devuelve los párrafos ya unidos y la duración.
+    private func transcribeParagraphs(_ url: URL, language: ClassLanguage, id: PersistentIdentifier) async throws
+        -> (paragraphs: [(start: Double, end: Double, text: String)], duration: Double) {
+        let found = OSAllocatedUnfairLock(initialState: [(Double, Double, String)]())
+        // La cancelación se propaga a mano porque un detached no la hereda.
+        let work = Task.detached(priority: .userInitiated) { [self] in
+            try await Self.transcribe(url, language: language, into: found) { f in
+                Task { @MainActor in self.progress[id] = Progress(fraction: f, step: "Transcribiendo") }
+            }
+        }
+        let duration = try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
+        let pieces = found.withLock { $0 }.map { (start: $0.0, end: $0.1, text: $0.2) }
+        return (Paragrapher.mergeShort(pieces), duration)
     }
 
     nonisolated private static func transcribe(_ url: URL, language: ClassLanguage, into found: OSAllocatedUnfairLock<[(Double, Double, String)]>,
@@ -87,7 +149,7 @@ import SwiftData
         if case .unavailable(let reason) = AIAvailability.current, AIEngine.usable == .local {
             if !regenerating { lecture.status = .transcriptOnly }
             lecture.processingError = reason
-            try? context.save()
+            context.saveReporting()
             return
         }
 
@@ -149,7 +211,7 @@ import SwiftData
                     lecture.processingError = "No se pudieron generar los apuntes: \(error.localizedDescription)"
                 }
             }
-            try? context.save()
+            context.saveReporting()
         }
     }
 

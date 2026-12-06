@@ -24,7 +24,7 @@
 | | |
 |---|---|
 | **Graba solo el sonido del Mac** | Clases en el navegador, vídeos o Zoom. El micrófono queda fuera. |
-| **Transcribe en directo** | Párrafos legibles con su minuto, y detecta sola si la clase es en español o en inglés. |
+| **Transcribe en directo** | Párrafos legibles con su minuto, y detecta sola si la clase es en español o en inglés. El audio se guarda (unos 20 MB por hora) y la clase se puede volver a transcribir si algo falla. |
 | **Resumen al grano** | Idea central, un apartado por tema y «Para recordar» con fechas, entregas y avisos de examen. Cada punto enlaza con el momento de la clase del que sale. «Volver a generar» lo rehace cuando quieras. |
 | **Apuntes y preguntas de repaso** | Generados con el modelo de Apple en el propio Mac. Opcional: un modelo en la nube (Groq u otro compatible con OpenAI) con tu clave. |
 | **Material de la clase** | Añade el PDF o el PowerPoint del profesor: se usa en los apuntes y, al leer la transcripción, salta sola a la diapositiva de la que se habla. |
@@ -61,7 +61,7 @@ Requisitos: macOS 26 o posterior en Apple Silicon, con Apple Intelligence activa
 
 - El audio y la transcripción se procesan en el Mac (SpeechAnalyzer y el modelo de Apple).
 - Solo si configuras un proveedor en la nube, el texto de la clase se envía a ese proveedor para escribir los apuntes. La clave se guarda en el Llavero.
-- La biblioteca vive en `~/Library/Application Support/StudyAI/`, fuera de la app.
+- La biblioteca vive en `~/Library/Application Support/StudyAI/`, fuera de la app. El audio de cada clase está en su carpeta `Audio/` y se borra al eliminar la clase.
 
 ## Desarrollo
 

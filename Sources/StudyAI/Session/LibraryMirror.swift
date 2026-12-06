@@ -34,6 +34,7 @@ import SwiftData
                   userNotes: l.userNotes,
                   transcript: l.orderedSegments.filter { !$0.isGap }.map { .init(start: $0.start, text: $0.text, speaker: $0.speaker) })
         })
-        try? lib.save()
+        // Si falla, ChatGPT y Claude siguen leyendo la copia anterior; se rehace en el próximo guardado.
+        do { try lib.save() } catch { NSLog("%@", "StudyAI: no se pudo escribir biblioteca.json: \(error)") }
     }
 }
