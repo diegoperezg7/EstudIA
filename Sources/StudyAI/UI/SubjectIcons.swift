@@ -141,7 +141,7 @@ struct SubjectEditor: View {
         if subject == nil { context.insert(s) }
         s.name = clean
         s.icon = icon
-        try? context.save()
+        context.saveReporting()
         onDone(s)
     }
 }

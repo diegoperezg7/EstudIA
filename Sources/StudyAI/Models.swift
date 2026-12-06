@@ -52,6 +52,8 @@ enum LectureStatus: String {
     var liveDraft: String?
     /// El resumen lleva texto añadido desde el chat: antes de volver a generarlo se pide confirmación.
     var summaryEdited: Bool = false
+    /// Nombre del fichero de audio en Audio/ (ver ClassAudio). nil en las clases importadas o de antes de la 1.3.
+    var audioFile: String?
 
     var language: ClassLanguage {
         get { ClassLanguage(rawValue: languageRaw) ?? .spanish }
@@ -141,7 +143,7 @@ enum Store {
                 }
             }
         }
-        guard (try? context.save()) != nil, testDirectory == nil else { return }
+        guard context.saveReporting(), testDirectory == nil else { return }
         UserDefaults.standard.set(true, forKey: key)
     }
 

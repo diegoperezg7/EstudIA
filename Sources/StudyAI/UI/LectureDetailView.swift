@@ -103,7 +103,7 @@ struct LectureDetailView: View {
                 processor.cancel(lecture)
                 Materials.removeFiles(of: lecture)
                 context.delete(lecture)
-                try? context.save()
+                context.saveReporting()
                 onDelete()
             }
         } message: {
@@ -133,7 +133,7 @@ struct LectureDetailView: View {
                 .font(.system(size: 23, weight: .bold))
                 .lineLimit(1...3)
                 .focused($titleFocused)
-                .onSubmit { titleFocused = false; try? context.save() }
+                .onSubmit { titleFocused = false; context.saveReporting() }
             FlowLayout(spacing: 14) {
                 Label(lecture.dateTimeText.prefix(1).uppercased() + lecture.dateTimeText.dropFirst(), systemImage: "calendar")
                 if lecture.duration > 0 { Label(TimeFormat.clock(lecture.duration), systemImage: "clock") }
@@ -601,7 +601,7 @@ private struct MyNotesTab: View {
         .padding(22)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onAppear { if lecture.userNotes.isEmpty { focused = true } }
-        .onDisappear { try? context.save() }
+        .onDisappear { context.saveReporting() }
     }
 }
 
@@ -613,6 +613,7 @@ private struct TranscriptTab: View {
     @Binding var target: Double?
     @Environment(LectureProcessor.self) private var processor
     @State private var following = true
+    @State private var confirmRetranscribe = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -622,11 +623,24 @@ private struct TranscriptTab: View {
                 if isLive {
                     Label("en directo", systemImage: "dot.radiowaves.left.and.right")
                         .font(.caption.weight(.semibold)).foregroundStyle(Theme.recording)
+                } else if ClassAudio.exists(for: lecture) {
+                    Button { confirmRetranscribe = true } label: {
+                        Label("Volver a transcribir", systemImage: "arrow.clockwise").font(.caption.weight(.semibold))
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Volver a transcribir la clase a partir de su audio")
+                    .disabled(processor.isProcessing(lecture))
                 }
             }
             .padding(.horizontal, 20).padding(.vertical, 14)
             Divider()
             list.frame(maxHeight: .infinity)
+        }
+        .confirmationDialog("¿Volver a transcribir la clase?", isPresented: $confirmRetranscribe) {
+            Button("Volver a transcribir") { processor.retranscribe(lecture) }
+        } message: {
+            Text("Se transcribe de nuevo con el audio guardado y después se rehacen el resumen y los apuntes. "
+                 + "Si algo falla, se mantiene lo que hay. Tus notas no se tocan.")
         }
     }
 
@@ -1002,12 +1016,12 @@ private struct ChatTab: View {
             let previous = lecture.summary
             lecture.summary = [previous, addition].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "\n\n")
             lecture.summaryEdited = true
-            try? context.save()
+            context.saveReporting()
             return Change(toSummary: true, previous: previous)
         case .addToNotes:
             let previous = lecture.userNotes
             lecture.userNotes = [previous, addition].filter { !$0.isEmpty }.joined(separator: "\n\n")
-            try? context.save()
+            context.saveReporting()
             return Change(toSummary: false, previous: previous)
         }
     }
@@ -1015,7 +1029,7 @@ private struct ChatTab: View {
     private func undo(_ m: Binding<Message>) {
         guard var change = m.wrappedValue.change, !change.undone, !lecture.isGone else { return }
         if change.toSummary { lecture.summary = change.previous } else { lecture.userNotes = change.previous ?? "" }
-        try? context.save()
+        context.saveReporting()
         change.undone = true
         m.wrappedValue.change = change
     }
@@ -1081,6 +1095,7 @@ private struct ChatGPTButton: View {
     @State private var question = ""
     @State private var connected = AssistantLink.chatgpt.isConnected
     @State private var justConnected = false
+    @State private var connecting = false
     @State private var problem: String?
 
     static let suggestions = ["Hazme un test de 10 preguntas", "Explícamelo como si empezara de cero",
@@ -1111,7 +1126,12 @@ private struct ChatGPTButton: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Conecta EstudIA con ChatGPT y podrá leer tus clases por sí mismo, sin copiar ni pegar nada.")
                         .fixedSize(horizontal: false, vertical: true)
-                    Button("Conectar con ChatGPT") { connect() }.buttonStyle(ProminentButtonStyle())
+                    HStack(spacing: 10) {
+                        Button(connecting ? "Conectando…" : "Conectar con ChatGPT") { connect() }
+                            .buttonStyle(ProminentButtonStyle())
+                            .disabled(connecting)
+                        if connecting { ProgressView().controlSize(.small) }
+                    }
                     if let problem { Text(problem).font(.caption).foregroundStyle(.red) }
                 }
                 .padding(12)
@@ -1150,11 +1170,15 @@ private struct ChatGPTButton: View {
     }
 
     private func connect() {
-        do {
-            try AssistantLink.chatgpt.connect()
-            connected = true; justConnected = true; problem = nil
-        } catch {
-            problem = "No se pudo conectar: \(error.localizedDescription)"
+        connecting = true
+        Task {
+            do {
+                try await AssistantLink.chatgpt.connectInBackground()
+                connected = true; justConnected = true; problem = nil
+            } catch {
+                problem = "No se pudo conectar: \(error.localizedDescription)"
+            }
+            connecting = false
         }
     }
 

@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import StudyAICore
 
 /// Conecta EstudIA como servidor MCP (estudia-mcp, por stdio y solo en este Mac) con la app de ChatGPT o Claude Desktop.
 /// Solo añade o quita la entrada «estudia» en su configuración, con copia de seguridad la primera vez.
@@ -39,11 +40,24 @@ enum AssistantLink: String, CaseIterable, Identifiable {
 
     func disconnect() throws {
         try write(connected: false)
-        if self == .chatgpt { Self.codex(["plugin", "remove", "estudia@estudia"]); Self.codex(["plugin", "marketplace", "remove", "estudia"]) }
+        if self == .chatgpt {
+            Self.codex(["plugin", "remove", "estudia@estudia"]); Self.codex(["plugin", "marketplace", "remove", "estudia"])
+            UserDefaults.standard.removeObject(forKey: Self.pluginServerKey)
+        }
+    }
+
+    /// Lo mismo, fuera del hilo principal: la CLI de Codex tarda unos segundos y la ventana se quedaba congelada.
+    func connectInBackground() async throws {
+        try await Task.detached(priority: .userInitiated) { try self.connect() }.value
+    }
+
+    func disconnectInBackground() async throws {
+        try await Task.detached(priority: .userInitiated) { try self.disconnect() }.value
     }
 
     /// Al arrancar: si ya estaba conectada, vuelve a apuntar al servidor de esta copia de la app
-    /// (pasa al moverla del DMG a Aplicaciones o al actualizarla). Sin red y en segundo plano.
+    /// (pasa al moverla del DMG a Aplicaciones). El complemento de ChatGPT de la 1.2 y anteriores llevaba
+    /// su propia copia del servidor, que no se actualizaba con la app: se reinstala una vez. Sin red y en segundo plano.
     static func refreshConnections() {
         Task.detached(priority: .utility) {
             for a in allCases where a.isInstalled && a.isConnected && !a.pointsHere { try? a.connect() }
@@ -51,18 +65,29 @@ enum AssistantLink: String, CaseIterable, Identifiable {
     }
 
     private var pointsHere: Bool {
-        (try? String(contentsOf: configURL, encoding: .utf8))?.contains(Self.serverPath) ?? false
+        let config = (try? String(contentsOf: configURL, encoding: .utf8))?.contains(Self.serverPath) ?? false
+        guard self == .chatgpt else { return config }
+        return config && UserDefaults.standard.string(forKey: Self.pluginServerKey) == Self.serverPath
     }
 
+    /// El servidor al que apunta el complemento de ChatGPT instalado. nil si no se instaló con esta versión o posterior.
+    private static let pluginServerKey = "chatgptPluginServer"
+
     /// Copia el complemento que va dentro de la app a Application Support (ChatGPT lo lee de ahí) y lo instala.
+    /// Apunta al servidor de dentro de la app y no a una copia: ChatGPT guarda el complemento en su caché,
+    /// y una copia del servidor ahí se quedaría en la versión del día en que se conectó.
     private static func installPlugin() {
         let fm = FileManager.default
         guard let bundled = Bundle.main.resourceURL?.appendingPathComponent("ChatGPTPlugin"), fm.fileExists(atPath: bundled.path) else { return }
         let dest = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("StudyAI/ChatGPTPlugin")
         try? fm.removeItem(at: dest)
         guard (try? fm.copyItem(at: bundled, to: dest)) != nil else { return }
-        codex(["plugin", "marketplace", "add", dest.path])
-        codex(["plugin", "add", "estudia@estudia"])
+        let mcp = dest.appendingPathComponent("plugins/estudia/.mcp.json")
+        guard let data = try? Data(contentsOf: mcp), let fixed = try? ChatGPTPlugin.mcpConfig(data, server: serverPath),
+              (try? fixed.write(to: mcp, options: .atomic)) != nil else { return }
+        // Las dos órdenes se pueden repetir: con el complemento ya instalado, «add» rehace su copia en caché.
+        guard codex(["plugin", "marketplace", "add", dest.path]), codex(["plugin", "add", "estudia@estudia"]) else { return }
+        UserDefaults.standard.set(serverPath, forKey: pluginServerKey)
     }
 
     /// La CLI de Codex que va dentro de la app de ChatGPT. Devuelve si terminó bien; sin ella no hace nada.

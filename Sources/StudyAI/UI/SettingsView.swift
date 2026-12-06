@@ -295,6 +295,7 @@ private struct IndicatorThumb: View {
 private struct AssistantsCard: View {
     @State private var refresh = 0
     @State private var message: String?
+    @State private var busy: AssistantLink?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -312,12 +313,19 @@ private struct AssistantsCard: View {
                             .font(.caption).foregroundStyle(connected ? AnyShapeStyle(Theme.successColor) : AnyShapeStyle(.secondary))
                     }
                     Spacer()
-                    if installed {
+                    if busy == a {
+                        ProgressView().controlSize(.small)
+                    } else if installed {
                         if connected {
-                            Button("Desconectar") { run { try a.disconnect() } }
+                            Button("Desconectar") { run(a) { try await a.disconnectInBackground() } }
                         } else {
-                            Button("Conectar") { run { try a.connect(); message = "Listo. Si \(a.name) estaba abierto, ciérralo y ábrelo una vez." } }
-                                .buttonStyle(ProminentButtonStyle())
+                            Button("Conectar") {
+                                run(a) {
+                                    try await a.connectInBackground()
+                                    message = "Listo. Si \(a.name) estaba abierto, ciérralo y ábrelo una vez."
+                                }
+                            }
+                            .buttonStyle(ProminentButtonStyle())
                         }
                     }
                 }
@@ -329,9 +337,16 @@ private struct AssistantsCard: View {
         }
     }
 
-    private func run(_ action: () throws -> Void) {
-        do { message = nil; try action() } catch { message = "No se pudo: \(error.localizedDescription)" }
-        refresh += 1
+    /// La CLI de ChatGPT tarda unos segundos: mientras, una rueda en lugar de los botones de esa app.
+    private func run(_ a: AssistantLink, _ action: @escaping () async throws -> Void) {
+        guard busy == nil else { return }
+        busy = a
+        message = nil
+        Task {
+            do { try await action() } catch { message = "No se pudo: \(error.localizedDescription)" }
+            busy = nil
+            refresh += 1
+        }
     }
 }
 

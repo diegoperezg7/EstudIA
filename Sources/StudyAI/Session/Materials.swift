@@ -83,12 +83,13 @@ enum Materials {
     @MainActor static func remove(_ material: Material, context: ModelContext) {
         try? FileManager.default.removeItem(at: material.directory)
         context.delete(material)
-        try? context.save()
+        context.saveReporting()
     }
 
-    /// Antes de borrar una clase: sus ficheros de material también se van.
+    /// Antes de borrar una clase: sus ficheros de material y su audio también se van.
     @MainActor static func removeFiles(of lecture: Lecture) {
         for m in lecture.materials { try? FileManager.default.removeItem(at: m.directory) }
+        ClassAudio.remove(of: lecture)
     }
 
     static func pdfTexts(_ url: URL) -> [String] {

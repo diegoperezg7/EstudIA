@@ -112,7 +112,7 @@ struct HomeView: View {
                 processor.cancel(l)
                 Materials.removeFiles(of: l)
                 context.delete(l)
-                try? context.save()
+                context.saveReporting()
             }
         } message: { _ in
             Text("Se borran la transcripción, los apuntes y tus notas. No se puede deshacer.")
@@ -123,7 +123,7 @@ struct HomeView: View {
             Button("Eliminar asignatura", role: .destructive) {
                 if folder?.subject == s { folder = nil }
                 context.delete(s)
-                try? context.save()
+                context.saveReporting()
             }
         } message: { s in
             Text(s.lectures.isEmpty ? "No tiene clases." : "Sus \(s.lectures.count) clases no se borran: pasan a «Sin asignatura».")
@@ -243,8 +243,8 @@ struct HomeView: View {
         Button("Abrir") { open = lecture }
         Button("Renombrar…") { nameText = lecture.title; renaming = lecture }
         Menu("Mover a") {
-            Button("Sin asignatura") { lecture.subject = nil; try? context.save() }
-            ForEach(subjects) { s in Button(s.name) { lecture.subject = s; try? context.save() } }
+            Button("Sin asignatura") { lecture.subject = nil; context.saveReporting() }
+            ForEach(subjects) { s in Button(s.name) { lecture.subject = s; context.saveReporting() } }
         }
         Divider()
         Button("Eliminar clase…", role: .destructive) { deletingLecture = lecture }
@@ -270,7 +270,7 @@ struct HomeView: View {
     private func commitLectureName() {
         renaming?.title = nameText.trimmingCharacters(in: .whitespaces)
         nameText = ""
-        try? context.save()
+        context.saveReporting()
     }
 
     // MARK: Utilidades

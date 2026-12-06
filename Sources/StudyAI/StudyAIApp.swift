@@ -77,7 +77,7 @@ struct StudyAIApp: App {
             lecture.duration = max(lecture.duration, lastEnd)
             lecture.processingError = "La grabación se cortó al cerrarse la app. La transcripción hasta ese momento está guardada."
         }
-        try? context.save()
+        context.saveReporting()
     }
 }
 

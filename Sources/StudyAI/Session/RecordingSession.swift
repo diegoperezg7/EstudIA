@@ -66,6 +66,8 @@ enum StartProblem: Equatable {
     @ObservationIgnored private let context: ModelContext
     @ObservationIgnored private var capture: SystemAudioCapture?
     @ObservationIgnored private var transcriber: LiveTranscriber?
+    /// Guarda el audio de la clase mientras se graba. Sobrevive a reconexiones y reinicios del transcriptor.
+    @ObservationIgnored private var audioWriter: AACWriter?
     @ObservationIgnored private let stats = OSAllocatedUnfairLock(initialState: LiveStats())
     @ObservationIgnored private var tick: Task<Void, Never>?
     @ObservationIgnored private var finishTask: Task<Void, Never>?
@@ -125,6 +127,8 @@ enum StartProblem: Equatable {
         speakerSamples = []
         watchSpeakers = SpeakerVision.isAvailable && Prefs.watchSpeakers && ProcessInfo.processInfo.environment["STUDYAI_NO_VISION"] == nil
         let transcriber = LiveTranscriber()
+        let audioFile = "\(UUID().uuidString).aac"
+        audioWriter = AACWriter(url: ClassAudio.root.appending(path: audioFile))
         let capture: SystemAudioCapture
         do {
             try await startTranscriber(transcriber)
@@ -132,6 +136,7 @@ enum StartProblem: Equatable {
             capture = try await makeCapture()
         } catch {
             await transcriber.cancel()
+            discardAudio(audioFile)
             phase = .idle
             startProblem = .other(error.localizedDescription)
             return
@@ -140,14 +145,16 @@ enum StartProblem: Equatable {
         guard phase == .starting else {
             await capture.stop()
             await transcriber.cancel()
+            discardAudio(audioFile)
             return
         }
 
         // La clase solo se crea cuando todo funciona: nunca queda una clase vacía seleccionada y borrada.
         let lecture = Lecture(title: "", subject: subject)
         lecture.language = language
+        lecture.audioFile = audioFile
         context.insert(lecture)
-        try? context.save()
+        context.saveReporting()
         self.lecture = lecture
         self.transcriber = transcriber
         self.capture = capture
@@ -179,8 +186,12 @@ enum StartProblem: Equatable {
     private func makeCapture() async throws -> SystemAudioCapture {
         let capture = SystemAudioCapture(wantsFrames: watchSpeakers)
         let spectrum = SpectrumAnalyzer() // solo se usa en la cola de audio
+        let audioWriter = audioWriter
         capture.onBuffer = { [stats] buffer in
             guard !stats.withLock({ $0.paused }) else { return }
+            // Solo el audio en vivo, sin pausas ni lo que se repite al cambiar de idioma: así el fichero
+            // lleva la misma línea de tiempo que los párrafos.
+            audioWriter?.write(buffer)
             let seconds = Double(buffer.frameLength) / buffer.format.sampleRate
             // Todo lo que entra al transcriptor pasa por esta cola y en orden: primero lo pendiente de repetir.
             let (transcriber, replay) = stats.withLock { s -> (LiveTranscriber?, [AVAudioPCMBuffer]) in
@@ -265,6 +276,7 @@ enum StartProblem: Equatable {
         for b in replay { transcriber?.append(b) }
         await transcriber?.finish()
         drainSegments()
+        audioWriter?.close()
 
         lecture.duration = elapsed
         lecture.liveDraft = nil
@@ -273,7 +285,7 @@ enum StartProblem: Equatable {
         if !hasSpeech {
             lecture.processingError = "No se detectó voz en el audio del sistema. ¿Estaba sonando la clase?"
         }
-        try? context.save()
+        context.saveReporting()
         reset()
         finishedClear?.cancel()
         finished = lecture
@@ -286,6 +298,13 @@ enum StartProblem: Equatable {
         onFinished?(lecture)
     }
 
+    /// El arranque no llegó a crear la clase: el audio que entrara mientras tanto no es de nadie.
+    private func discardAudio(_ name: String) {
+        audioWriter?.close()
+        audioWriter = nil
+        try? FileManager.default.removeItem(at: ClassAudio.root.appending(path: name))
+    }
+
     private func reset() {
         if let sleepGuard { ProcessInfo.processInfo.endActivity(sleepGuard) }
         sleepGuard = nil
@@ -295,6 +314,7 @@ enum StartProblem: Equatable {
         lastParagraph = nil
         capture = nil
         transcriber = nil
+        audioWriter = nil
         lecture = nil
         phase = .idle
         elapsed = 0
@@ -520,7 +540,7 @@ enum StartProblem: Equatable {
             return s.transcriber
         }
         transcriber = fresh
-        try? context.save()
+        context.saveReporting()
         await old?.cancel()
     }
 
@@ -540,7 +560,7 @@ enum StartProblem: Equatable {
         lecture.liveDraft = draft
         lecture.duration = elapsed // para que, tras un cuelgue, la duración sea la real y no la del último párrafo
         draftSavedAt = .now
-        try? context.save()
+        context.saveReporting()
     }
 
     /// Cada segmento se guarda al momento: si la app se cierra, lo transcrito no se pierde.
@@ -549,7 +569,7 @@ enum StartProblem: Equatable {
         let speaker = isGap ? nil : SpeakerVision.speaker(from: speakerSamples, start: start, end: end)
         // Un resultado corto del reconocedor continúa el párrafo anterior en lugar de abrir otro.
         if !isGap, let last = lastParagraph, last.absorb(start: start, end: end, text: text, speaker: speaker) {
-            try? context.save()
+            context.saveReporting()
             return
         }
         let segment = TranscriptSegment(start: start, end: end, text: text, isGap: isGap)
@@ -557,6 +577,6 @@ enum StartProblem: Equatable {
         segment.lecture = lecture
         context.insert(segment)
         lastParagraph = isGap ? nil : segment
-        try? context.save()
+        context.saveReporting()
     }
 }

@@ -40,6 +40,14 @@ import StudyAICore
     var reviewQuestions: [String]
 }
 
+/// Paso intermedio en clases largas, cuando los temas no caben en una sola petición.
+@Generable struct PartOverview {
+    @Guide(description: "Lo esencial de esta parte de la clase en 2 o 3 frases directas")
+    var overview: String
+    @Guide(description: "Preguntas de repaso tipo examen sobre esta parte de la clase", .count(2...3))
+    var reviewQuestions: [String]
+}
+
 @Generable enum ChatAction {
     /// Solo pregunta.
     case none
@@ -278,21 +286,56 @@ enum StudyAI {
         "\(n.title): " + n.keyPoints.joined(separator: " | ")
     }
 
+    /// Título, idea central y preguntas de toda la clase. Si los temas no caben en una petición, por niveles:
+    /// primero lo esencial de cada parte y luego la clase entera a partir de eso. Así el final de una clase larga
+    /// también cuenta, en vez de quedarse fuera del texto que ve el modelo.
     private static func overview(of sections: [Section], language: ClassLanguage, run: Run) async throws -> DigestOverview {
-        let text = sections.map { "\($0.title): " + $0.points.joined(separator: "; ") }.joined(separator: "\n")
+        let limit = digestChars(run.engine)
+        let lines = sections.map { "\($0.title): " + $0.points.joined(separator: "; ") }
+        let parts = Chunker.pack(lines, limit: limit)
+        let text: String
+        if parts.count <= 1 {
+            text = "Estos son los temas de una clase, en orden:\n\n\(lines.joined(separator: "\n"))"
+        } else {
+            NSLog("%@", "StudyAI: idea central por niveles, \(parts.count) partes")
+            var overviews: [String] = []
+            var questions: [String] = []
+            for (i, part) in parts.enumerated() {
+                try Task.checkCancellation()
+                do {
+                    let p = try await respond("""
+                        Estos son los temas de la parte \(i + 1) de \(parts.count) de una clase, en orden:
+
+                        \(part.joined(separator: "\n"))
+
+                        Escribe lo esencial de esta parte y preguntas de repaso sobre ella.
+                        """, as: PartOverview.self, language: language, run: run)
+                    overviews.append("Parte \(i + 1): \(p.overview)")
+                    questions += p.reviewQuestions
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    // Sin el resumen de esta parte, al menos sus temas por el nombre.
+                    NSLog("%@", "StudyAI: la idea de la parte \(i + 1) falló: \(error)")
+                    overviews.append("Parte \(i + 1): " + part.map { $0.prefix { $0 != ":" } }.joined(separator: ", "))
+                }
+            }
+            var t = "Esto es lo esencial de cada parte de una clase, en orden:\n\n\(overviews.joined(separator: "\n"))"
+            let proposed = "\n\nPreguntas propuestas para cada parte:\n" + questions.map { "- \($0)" }.joined(separator: "\n")
+            if t.count + proposed.count <= limit { t += proposed }
+            text = t
+        }
         func ask(_ limit: Int) async throws -> DigestOverview {
             try await respond("""
-                Estos son los temas de una clase, en orden:
-
                 \(text.prefix(limit))
 
-                Escribe el título, la idea central y preguntas de repaso.
+                Escribe el título, la idea central de toda la clase y preguntas de repaso que cubran la clase entera.
                 """, as: DigestOverview.self, language: language, run: run)
         }
         do {
-            return try await ask(digestChars(run.engine))
+            return try await ask(limit)
         } catch LanguageModelSession.GenerationError.exceededContextWindowSize {
-            return try await ask(digestChars(run.engine) / 2) // no cabía: con la mitad de los temas
+            return try await ask(limit / 2) // no cabía: con la mitad del texto
         }
     }
 
