@@ -13,6 +13,23 @@ enum SelfTest {
             switch mode {
             case "--selftest-capture": try await capture(to: args[0], seconds: Double(args[safe: 1] ?? "10") ?? 10)
             case "--selftest-transcribe": try await transcribe(path: args[0], language: args[safe: 1] == "en" ? .english : .spanish)
+            case "--selftest-asr-benchmark":
+                guard args.count == 2, ["es", "en"].contains(args[1]) else {
+                    log("Uso: --selftest-asr-benchmark <audio.wav> <es|en>")
+                    return 2
+                }
+                let language: ClassLanguage = args[1] == "en" ? .english : .spanish
+                _ = try await LiveTranscriber.transcribeFile(
+                    URL(fileURLWithPath: args[0]), language: language, installAssets: false,
+                    progress: { _ in }
+                ) { start, end, text in
+                    guard start.isFinite, end.isFinite,
+                          let line = try? JSONSerialization.data(withJSONObject: [
+                              "start": start, "end": end, "text": text
+                          ], options: [.sortedKeys]),
+                          let value = String(data: line, encoding: .utf8) else { return }
+                    print("ASR_SEGMENT " + value)
+                }
             case "--selftest-ai": try await ai(path: args[0], language: args[safe: 1] == "en" ? .english : .spanish)
             case "--selftest-chat":
                 // texto de transcripción + mensaje → respuesta y acción

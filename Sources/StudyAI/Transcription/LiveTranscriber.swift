@@ -6,10 +6,12 @@ import StudyAICore
 enum TranscriptionError: LocalizedError {
     case unsupportedLocale
     case noAudioFormat
+    case languageAssetNotInstalled
 
     var errorDescription: String? {
         switch self {
         case .unsupportedLocale: "Este Mac no ofrece transcripción en ese idioma."
+        case .languageAssetNotInstalled: "El modelo local de Apple para ese idioma no está instalado."
         case .noAudioFormat: "El motor de transcripción no aceptó ningún formato de audio."
         }
     }
@@ -66,9 +68,13 @@ final class LiveTranscriber: @unchecked Sendable {
 
     /// Transcribe un fichero de audio o vídeo. El analizador lo lee a su ritmo: no se carga entero en memoria.
     /// Devuelve la duración en segundos.
-    static func transcribeFile(_ url: URL, language: ClassLanguage, progress: @escaping @Sendable (Double) -> Void,
+    static func transcribeFile(_ url: URL, language: ClassLanguage, installAssets: Bool = true, progress: @escaping @Sendable (Double) -> Void,
                                onFinal: @escaping @Sendable (Double, Double, String) -> Void) async throws -> Double {
-        try await installLanguage(language)
+        if installAssets {
+            try await installLanguage(language)
+        } else if !(await isLanguageInstalled(language)) {
+            throw TranscriptionError.languageAssetNotInstalled
+        }
         let transcriber = makeTranscriber(locale: try await resolvedLocale(language))
         let file = try AVAudioFile(forReading: url)
         let duration = Double(file.length) / file.processingFormat.sampleRate

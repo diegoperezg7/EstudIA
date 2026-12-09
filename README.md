@@ -120,6 +120,10 @@ open build/EstudIA.app --args --dark                   # fuerza el modo oscuro
 El ejecutable y el identificador siguen siendo `StudyAI` / `es.personal.studyai` para conservar el permiso y los datos.
 Los datos viven en `~/Library/Application Support/StudyAI/StudyAI.store`.
 
+## Experimento de transcripción
+
+[Comparar SpeechAnalyzer con Cohere Transcribe 2 Nano](docs/asr-benchmark.md) en un Mac Apple Silicon. Prueba local opcional que no cambia el motor de EstudIA.
+
 ## Publicar una versión
 
 Se hace desde el Mac que tiene el certificado Developer ID. Una vez:
