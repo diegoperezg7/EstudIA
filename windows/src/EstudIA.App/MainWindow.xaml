@@ -1,0 +1,155 @@
+<Window
+    x:Class="EstudIA.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:EstudIA.App">
+
+  <Grid Background="{ThemeResource PageBackground}" Padding="32,24,32,24" RowSpacing="16" ColumnSpacing="32">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="400" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="EstudIA" Style="{StaticResource TitleTextBlockStyle}" />
+
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="8">
+      <InfoBar x:Uid="RecoveredBar" IsOpen="{x:Bind ViewModel.HasRecovered, Mode=OneWay}"
+               Message="{x:Bind ViewModel.Recovered, Mode=OneWay}" Severity="Informational" />
+      <InfoBar x:Uid="NoSoundBar" IsOpen="{x:Bind ViewModel.NoSound, Mode=OneWay}" Severity="Warning" IsClosable="False" />
+      <InfoBar x:Uid="ErrorBar" IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
+               Message="{x:Bind ViewModel.Error, Mode=OneWay}" Severity="Error">
+        <InfoBar.ActionButton>
+          <Button x:Uid="RetryButton" Command="{x:Bind ViewModel.RetryCommand}" />
+        </InfoBar.ActionButton>
+      </InfoBar>
+      <InfoBar IsOpen="{x:Bind ViewModel.HasWork, Mode=OneWay}" IsClosable="False" Severity="Informational"
+               Message="{x:Bind ViewModel.Work, Mode=OneWay}">
+        <InfoBar.Content>
+          <ProgressBar x:Uid="WorkBar" Maximum="100" Value="{x:Bind ViewModel.WorkProgress, Mode=OneWay}" Margin="0,0,0,12" />
+        </InfoBar.Content>
+      </InfoBar>
+    </StackPanel>
+
+    <!-- Izquierda: grabar (lo primero y lo más grande) y la lista de clases. -->
+    <Grid Grid.Row="2" Grid.Column="0" RowSpacing="16">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <Border BorderBrush="{ThemeResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="24">
+        <Grid ColumnSpacing="24">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Button Grid.Column="0" Style="{StaticResource AccentButtonStyle}" MinWidth="144" MinHeight="48"
+                  Content="{x:Bind ViewModel.RecordLabel, Mode=OneWay}" Command="{x:Bind ViewModel.ToggleRecordingCommand}" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+            <TextBlock Text="{x:Bind ViewModel.Elapsed, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <ProgressBar x:Uid="LevelBar" Maximum="100" Value="{x:Bind ViewModel.Level, Mode=OneWay}"
+                         Visibility="{x:Bind ViewModel.IsRecording, Mode=OneWay}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <!-- Cuenta y nube: plegado; lo normal es no tocarlo después de la primera vez. -->
+      <Expander Grid.Row="1" x:Uid="CloudExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+        <StackPanel Spacing="12">
+          <TextBlock x:Uid="CloudExplain" TextWrapping="Wrap" Opacity="0.7" Style="{StaticResource CaptionTextBlockStyle}" />
+          <StackPanel Spacing="8" Visibility="{x:Bind Cloud.AtEmail, Mode=OneWay}">
+            <TextBox x:Uid="CloudEmailBox" Text="{x:Bind Cloud.Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="EmailSmtpAddress" />
+            <Button x:Uid="CloudSendCode" Command="{x:Bind Cloud.SendCodeCommand}" IsEnabled="{x:Bind local:CloudViewModel.Not(Cloud.Busy), Mode=OneWay}" />
+          </StackPanel>
+          <StackPanel Spacing="8" Visibility="{x:Bind Cloud.AtCode, Mode=OneWay}">
+            <TextBlock Text="{x:Bind Cloud.Email, Mode=OneWay}" TextWrapping="Wrap" />
+            <TextBox x:Uid="CloudCodeBox" Text="{x:Bind Cloud.Code, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="Number" MaxLength="12" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Uid="CloudVerify" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind Cloud.VerifyCommand}" IsEnabled="{x:Bind local:CloudViewModel.Not(Cloud.Busy), Mode=OneWay}" />
+              <Button x:Uid="CloudOtherEmail" Command="{x:Bind Cloud.BackToEmailCommand}" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="8" Visibility="{x:Bind Cloud.AtReady, Mode=OneWay}">
+            <TextBlock Text="{x:Bind Cloud.SignedInAs, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Bind Cloud.Status, Mode=OneWay}" TextWrapping="Wrap" />
+            <Button x:Uid="CloudLinkAndCopy" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind Cloud.LinkAndCopyCommand}"
+                    Visibility="{x:Bind Cloud.NotLinked, Mode=OneWay}" />
+            <HyperlinkButton x:Uid="CloudSignOut" Command="{x:Bind Cloud.SignOutCommand}" Padding="0" />
+          </StackPanel>
+          <ProgressBar IsIndeterminate="True" Visibility="{x:Bind Cloud.Busy, Mode=OneWay}" />
+          <TextBlock Text="{x:Bind Cloud.Problem, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                     Visibility="{x:Bind Cloud.HasProblem, Mode=OneWay}" />
+        </StackPanel>
+      </Expander>
+      <TextBlock Grid.Row="2" x:Uid="RecordingsHeader" Style="{StaticResource BodyStrongTextBlockStyle}" />
+      <TextBlock Grid.Row="3" x:Uid="EmptyList" Opacity="0.7" TextWrapping="Wrap"
+                 Visibility="{x:Bind ViewModel.ListEmpty, Mode=OneWay}" />
+      <ListView Grid.Row="3" ItemsSource="{x:Bind ViewModel.Recordings}" SelectionMode="Single"
+                SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}">
+        <ListView.ItemTemplate>
+          <DataTemplate x:DataType="local:RecordingRow">
+            <StackPanel Padding="0,8,0,8" Spacing="2">
+              <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionTextBlockStyle}" Opacity="0.7" />
+            </StackPanel>
+          </DataTemplate>
+        </ListView.ItemTemplate>
+      </ListView>
+    </Grid>
+
+    <!-- Derecha: la clase elegida, con los minutos para encontrar cada parte. -->
+    <Border Grid.Row="2" Grid.Column="1" BorderBrush="{ThemeResource CardBorder}" BorderThickness="1" CornerRadius="8">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Uid="NoSelection" Opacity="0.7" Margin="24" TextWrapping="Wrap"
+                   Visibility="{x:Bind ViewModel.NoSelection, Mode=OneWay}" />
+        <ScrollViewer Padding="24" Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
+          <StackPanel Spacing="16">
+            <TextBlock Text="{x:Bind ViewModel.SelectedTitle, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Bind ViewModel.SelectedText, Mode=OneWay}" TextWrapping="Wrap" IsTextSelectionEnabled="True" LineHeight="24" />
+          </StackPanel>
+        </ScrollViewer>
+        <!-- Preguntar sobre la clase abierta (solo cuando ya está transcrita). -->
+        <Expander Grid.Row="1" x:Uid="ChatExpander" Margin="16,0,16,16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                  Visibility="{x:Bind ViewModel.Chat.Available, Mode=OneWay}">
+          <StackPanel Spacing="12">
+            <ScrollViewer MaxHeight="240">
+              <ItemsControl ItemsSource="{x:Bind ViewModel.Chat.Messages}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="local:ChatItem">
+                    <StackPanel Spacing="4" Margin="0,0,0,12">
+                      <TextBlock Text="{x:Bind Who}" Style="{StaticResource CaptionTextBlockStyle}" Opacity="0.7" />
+                      <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Text="{x:Bind ViewModel.Chat.Status, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.7"
+                       Visibility="{x:Bind ViewModel.Chat.HasStatus, Mode=OneWay}" />
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBox x:Uid="ChatBox" Text="{x:Bind ViewModel.Chat.Input, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       IsEnabled="{x:Bind ViewModel.Chat.Idle, Mode=OneWay}" KeyDown="ChatBox_KeyDown" />
+              <Button Grid.Column="1" x:Uid="ChatSend" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.Chat.SendCommand}"
+                      IsEnabled="{x:Bind ViewModel.Chat.Idle, Mode=OneWay}" />
+            </Grid>
+            <HyperlinkButton x:Uid="ChatUndo" Padding="0" Command="{x:Bind ViewModel.Chat.UndoCommand}"
+                             Visibility="{x:Bind ViewModel.Chat.CanUndo, Mode=OneWay}" />
+          </StackPanel>
+        </Expander>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

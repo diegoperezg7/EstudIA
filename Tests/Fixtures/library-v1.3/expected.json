@@ -1,0 +1,182 @@
+{
+  "lectures" : [
+    {
+      "audioFile" : "6F1C2E8A-0B7D-4C1E-9A55-3D2F8B6E1A01.aac",
+      "createdAt" : 812995200.1229999,
+      "duration" : 1834.567,
+      "language" : "es-ES",
+      "materials" : [
+        {
+          "createdAt" : 812995500,
+          "fileName" : "Tema 2 contrato.pdf",
+          "folder" : "0D3B7A11-5E2C-4F6A-8B9C-1A2B3C4D5E6F",
+          "name" : "Tema 2 contrato",
+          "pageTexts" : [
+            "Tema 2. El contrato",
+            "Elementos esenciales: consentimiento, objeto y causa"
+          ]
+        }
+      ],
+      "notesMarkdown" : "## Consentimiento\n- Error, violencia, intimidación y dolo.",
+      "reviewQuestions" : [
+        "¿Cuáles son los elementos esenciales del contrato?",
+        "¿Qué es un vicio del consentimiento?",
+        "¿Qué pasa con la causa ilícita?"
+      ],
+      "segments" : [
+        {
+          "end" : 12.345,
+          "isGap" : false,
+          "speaker" : "Prof. Martín",
+          "start" : 0,
+          "text" : "Buenas tardes. Hoy vemos los elementos esenciales del contrato."
+        },
+        {
+          "end" : 31.9,
+          "isGap" : false,
+          "speaker" : "Prof. Martín",
+          "start" : 12.345,
+          "text" : "El primero es el consentimiento, que no puede tener vicios."
+        },
+        {
+          "end" : 31.9,
+          "isGap" : true,
+          "start" : 31.9,
+          "text" : "audio interrumpido unos 12 s"
+        },
+        {
+          "end" : 58.25,
+          "isGap" : false,
+          "start" : 31.9,
+          "text" : "El segundo es el objeto, que ha de ser lícito y determinado."
+        },
+        {
+          "end" : 70,
+          "isGap" : false,
+          "speaker" : "Alumna",
+          "start" : 58.25,
+          "text" : "¿Y si la causa es ilícita?"
+        }
+      ],
+      "status" : "ready",
+      "subject" : "Derecho Civil",
+      "summary" : "Un contrato necesita consentimiento, objeto y causa.\n\n### Elementos esenciales\n- Consentimiento sin vicios.\n- Objeto lícito y determinado.\n\n### Para recordar\n- La causa ilícita anula el contrato.\n\nAñadido desde el chat: ejemplo del contrato de obra.",
+      "summaryEdited" : true,
+      "title" : "Contratos: elementos esenciales",
+      "userNotes" : "Preguntar en tutoría por la causa ilícita.\nRepasar art. 1261 CC."
+    },
+    {
+      "createdAt" : 813056400.4560001,
+      "duration" : 2400,
+      "language" : "es-ES",
+      "materials" : [
+
+      ],
+      "processingError" : "El modelo de Apple no respondió. La transcripción está guardada.",
+      "reviewQuestions" : [
+
+      ],
+      "segments" : [
+        {
+          "end" : 20.5,
+          "isGap" : false,
+          "start" : 0,
+          "text" : "Empezamos con las enzimas y su papel como catalizadores."
+        },
+        {
+          "end" : 44.75,
+          "isGap" : false,
+          "start" : 20.5,
+          "text" : "La energía de activación baja cuando actúa la enzima."
+        },
+        {
+          "end" : 60,
+          "isGap" : false,
+          "start" : 44.75,
+          "text" : "Vemos ahora la cinética de Michaelis-Menten."
+        }
+      ],
+      "status" : "transcriptOnly",
+      "subject" : "Bioquímica",
+      "summaryEdited" : false,
+      "title" : "",
+      "userNotes" : ""
+    },
+    {
+      "audioFile" : "9A8B7C6D-5E4F-4A3B-2C1D-0E9F8A7B6C5D.aac",
+      "createdAt" : 813661200,
+      "duration" : 3120.25,
+      "language" : "es-ES",
+      "materials" : [
+        {
+          "createdAt" : 813661800,
+          "fileName" : "tema3.pptx",
+          "folder" : "7E6D5C4B-3A29-4817-9605-F4E3D2C1B0A9",
+          "name" : "tema3",
+          "pageTexts" : [
+            "Ciclo de Krebs: visión general"
+          ],
+          "pdfName" : "tema3.pdf"
+        }
+      ],
+      "notesMarkdown" : "## Ciclo\n- Ocurre en la matriz mitocondrial.",
+      "reviewQuestions" : [
+        "¿Dónde ocurre el ciclo de Krebs?"
+      ],
+      "segments" : [
+        {
+          "end" : 15,
+          "isGap" : false,
+          "speaker" : "Dra. López",
+          "start" : 0,
+          "text" : "El ciclo de Krebs ocurre en la matriz mitocondrial."
+        }
+      ],
+      "status" : "ready",
+      "subject" : "Bioquímica",
+      "summary" : "El ciclo de Krebs oxida el acetil-CoA en la mitocondria.\n\n### Para recordar\n- Produce NADH y FADH2.",
+      "summaryEdited" : false,
+      "title" : "Ciclo de Krebs",
+      "userNotes" : ""
+    },
+    {
+      "createdAt" : 785345400,
+      "duration" : 900,
+      "language" : "en-US",
+      "materials" : [
+
+      ],
+      "reviewQuestions" : [
+
+      ],
+      "segments" : [
+        {
+          "end" : 9.75,
+          "isGap" : false,
+          "start" : 0,
+          "text" : "Today we talk about research methods."
+        }
+      ],
+      "status" : "ready",
+      "summary" : "Research questions should be specific and testable.",
+      "summaryEdited" : false,
+      "title" : "Guest lecture on research methods",
+      "userNotes" : ""
+    }
+  ],
+  "subjects" : [
+    {
+      "createdAt" : 811152000,
+      "name" : "Derecho Civil"
+    },
+    {
+      "createdAt" : 811243800,
+      "icon" : "flask",
+      "name" : "Bioquímica"
+    },
+    {
+      "createdAt" : 811332000,
+      "name" : "Inglés técnico"
+    }
+  ]
+}

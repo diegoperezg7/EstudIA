@@ -17,12 +17,15 @@ import SwiftData
     /// Texto de cada página o diapositiva, para emparejarlas con lo que se dice y para los apuntes.
     var pageTexts: [String] = []
     var lecture: Lecture?
+    /// Identificador estable (ver `Store.assignStableIDs`).
+    var uuid: UUID?
 
     init(name: String, folder: String, fileName: String) {
         self.name = name
         self.createdAt = .now
         self.folder = folder
         self.fileName = fileName
+        self.uuid = UUID()
     }
 
     var directory: URL { Materials.root.appending(path: folder, directoryHint: .isDirectory) }

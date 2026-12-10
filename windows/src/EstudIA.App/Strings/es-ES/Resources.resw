@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Record" xml:space="preserve"><value>Grabar clase</value></data>
+  <data name="Stop" xml:space="preserve"><value>Parar</value></data>
+  <data name="RecoveredOne" xml:space="preserve"><value>Una grabación se cortó y se ha recuperado ({0} guardados). Está en la lista.</value></data>
+  <data name="RecoveredMany" xml:space="preserve"><value>{0} grabaciones se cortaron y se han recuperado. Están en la lista.</value></data>
+  <data name="RecoveredBar.Title" xml:space="preserve"><value>Grabación recuperada</value></data>
+  <data name="NoSoundBar.Title" xml:space="preserve"><value>No llega sonido</value></data>
+  <data name="NoSoundBar.Message" xml:space="preserve"><value>Hace 30 segundos que el micrófono no recoge nada. Comprueba que es el correcto y que Windows deja usarlo (Configuración › Privacidad › Micrófono). La grabación sigue.</value></data>
+  <data name="ErrorBar.Title" xml:space="preserve"><value>Micrófono</value></data>
+  <data name="MicrophoneUnavailable" xml:space="preserve"><value>No se puede usar el micrófono. Comprueba que hay uno conectado y que Windows deja usarlo a las aplicaciones de escritorio.</value></data>
+  <data name="MicrophoneLost" xml:space="preserve"><value>El micrófono ha dejado de responder. Lo grabado hasta ahora está guardado; para y vuelve a grabar.</value></data>
+  <data name="LevelBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nivel del micrófono</value></data>
+  <data name="RecordingsHeader.Text" xml:space="preserve"><value>Grabaciones</value></data>
+  <data name="EmptyList.Text" xml:space="preserve"><value>Aún no hay grabaciones.</value></data>
+  <data name="StateRecording" xml:space="preserve"><value>grabando</value></data>
+  <data name="StateInterrupted" xml:space="preserve"><value>cortada, recuperada</value></data>
+  <data name="CloseWhileRecordingTitle" xml:space="preserve"><value>¿Parar la grabación?</value></data>
+  <data name="CloseWhileRecordingBody" xml:space="preserve"><value>Se está grabando. Si cierras, la grabación se para y se guarda.</value></data>
+  <data name="CloseWhileRecordingStop" xml:space="preserve"><value>Parar y cerrar</value></data>
+  <data name="CloseWhileRecordingKeep" xml:space="preserve"><value>Seguir grabando</value></data>
+  <data name="DownloadingModel" xml:space="preserve"><value>Descargando el modelo de transcripción (574 MB, solo la primera vez).</value></data>
+  <data name="Transcribing" xml:space="preserve"><value>Transcribiendo la clase…</value></data>
+  <data name="TranscribingFormat" xml:space="preserve"><value>Transcribiendo «{0}»…</value></data>
+  <data name="TranscriptionFailed" xml:space="preserve"><value>No se pudo transcribir. La grabación está guardada; vuelve a intentarlo.</value></data>
+  <data name="StateTranscribed" xml:space="preserve"><value>transcrita</value></data>
+  <data name="StatePending" xml:space="preserve"><value>pendiente de transcribir</value></data>
+  <data name="StateNotTranscribed" xml:space="preserve"><value>sin transcribir</value></data>
+  <data name="NotTranscribedYet" xml:space="preserve"><value>Esta clase aún no está transcrita. Se hará sola; si hubo un error, pulsa «Reintentar».</value></data>
+  <data name="EmptyTranscript" xml:space="preserve"><value>No se ha reconocido voz en esta grabación.</value></data>
+  <data name="RetryButton.Content" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="WorkBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Progreso</value></data>
+  <data name="NoSelection.Text" xml:space="preserve"><value>Elige una clase de la lista para leerla.</value></data>
+  <data name="CloudExpander.Header" xml:space="preserve"><value>Cuenta y nube</value></data>
+  <data name="CloudExplain.Text" xml:space="preserve"><value>Opcional. Copia tus clases terminadas (texto, resumen y notas) a tu cuenta para leerlas desde ChatGPT. El audio no sale de este equipo y en el equipo no se borra ni se cambia nada.</value></data>
+  <data name="CloudEmailBox.Header" xml:space="preserve"><value>Correo de tu cuenta de EstudIA</value></data>
+  <data name="CloudSendCode.Content" xml:space="preserve"><value>Enviar código</value></data>
+  <data name="CloudCodeBox.Header" xml:space="preserve"><value>Código del correo</value></data>
+  <data name="CloudVerify.Content" xml:space="preserve"><value>Entrar</value></data>
+  <data name="CloudOtherEmail.Content" xml:space="preserve"><value>Usar otro correo</value></data>
+  <data name="CloudLinkAndCopy.Content" xml:space="preserve"><value>Copiar mi biblioteca a esta cuenta</value></data>
+  <data name="CloudSignOut.Content" xml:space="preserve"><value>Cerrar sesión</value></data>
+  <data name="CloudBadEmail" xml:space="preserve"><value>Escribe un correo válido.</value></data>
+  <data name="CloudNotMember" xml:space="preserve"><value>Esta cuenta no tiene acceso a EstudIA.</value></data>
+  <data name="CloudOtherAccount" xml:space="preserve"><value>La biblioteca de este equipo está vinculada a {0}. Con esta cuenta no se sube nada.</value></data>
+  <data name="CloudReadyToCopy" xml:space="preserve"><value>{0} clases terminadas listas para copiar. Antes se guarda una copia de tu biblioteca.</value></data>
+  <data name="CloudInCloud" xml:space="preserve"><value>En la nube: {0} de {1} clases terminadas. Los cambios se copian solos.</value></data>
+  <data name="CloudCopying" xml:space="preserve"><value>Copiando y comprobando: {0} de {1}…</value></data>
+  <data name="CloudBackupFailed" xml:space="preserve"><value>No se pudo guardar la copia de la biblioteca, así que no se ha subido nada. Comprueba el espacio libre.</value></data>
+  <data name="DownloadingStudyModel" xml:space="preserve"><value>Descargando el modelo de resúmenes (2,5 GB, solo la primera vez).</value></data>
+  <data name="SummarizingFormat" xml:space="preserve"><value>Haciendo el resumen de «{0}»…</value></data>
+  <data name="SummaryFailed" xml:space="preserve"><value>No se pudo hacer el resumen. La transcripción está guardada; vuelve a intentarlo.</value></data>
+  <data name="StateReady" xml:space="preserve"><value>con resumen</value></data>
+  <data name="SummaryHeader" xml:space="preserve"><value>RESUMEN</value></data>
+  <data name="QuestionsHeader" xml:space="preserve"><value>PREGUNTAS DE REPASO</value></data>
+  <data name="NotesHeader" xml:space="preserve"><value>APUNTES</value></data>
+  <data name="TranscriptHeader" xml:space="preserve"><value>TRANSCRIPCIÓN</value></data>
+  <data name="ChatExpander.Header" xml:space="preserve"><value>Preguntar sobre esta clase</value></data>
+  <data name="ChatBox.PlaceholderText" xml:space="preserve"><value>Pregunta algo, o pide «apunta en mis notas…»</value></data>
+  <data name="ChatSend.Content" xml:space="preserve"><value>Enviar</value></data>
+  <data name="ChatUndo.Content" xml:space="preserve"><value>Deshacer el último cambio</value></data>
+  <data name="ChatYou" xml:space="preserve"><value>Tú</value></data>
+  <data name="ChatAssistant" xml:space="preserve"><value>EstudIA</value></data>
+  <data name="ChatWaiting" xml:space="preserve"><value>Esperando a que termine el trabajo en curso…</value></data>
+  <data name="ChatThinking" xml:space="preserve"><value>Pensando…</value></data>
+  <data name="ChatFailed" xml:space="preserve"><value>No pude responder. Vuelve a intentarlo.</value></data>
+  <data name="ChatNeedsModel" xml:space="preserve"><value>El chat usa el modelo de resúmenes, que se descarga al terminar la primera clase.</value></data>
+  <data name="ChatAddedSummary" xml:space="preserve"><value>Añadido al resumen:</value></data>
+  <data name="ChatAddedNotes" xml:space="preserve"><value>Apuntado en tus notas:</value></data>
+  <data name="ChatUndone" xml:space="preserve"><value>Deshecho.</value></data>
+  <data name="ChatUndoBlocked" xml:space="preserve"><value>No lo he deshecho porque lo has cambiado después.</value></data>
+</root>

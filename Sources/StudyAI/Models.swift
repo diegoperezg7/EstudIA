@@ -8,10 +8,14 @@ import SwiftData
     /// SF Symbol elegido; nil = se adivina por el nombre.
     var icon: String?
     @Relationship(deleteRule: .nullify, inverse: \Lecture.subject) var lectures: [Lecture] = []
+    /// Identificador estable (ver `Store.assignStableIDs`). Opcional a propósito: con un valor por defecto,
+    /// la migración daría el mismo a todas las filas que ya existían.
+    var uuid: UUID?
 
     init(name: String) {
         self.name = name
         self.createdAt = .now
+        self.uuid = UUID()
     }
 }
 
@@ -54,6 +58,8 @@ enum LectureStatus: String {
     var summaryEdited: Bool = false
     /// Nombre del fichero de audio en Audio/ (ver ClassAudio). nil en las clases importadas o de antes de la 1.3.
     var audioFile: String?
+    /// Identificador estable de la clase, el mismo en la nube. Ver `Store.assignStableIDs`.
+    var uuid: UUID?
 
     var language: ClassLanguage {
         get { ClassLanguage(rawValue: languageRaw) ?? .spanish }
@@ -64,6 +70,7 @@ enum LectureStatus: String {
         self.title = title
         self.subject = subject
         self.createdAt = .now
+        self.uuid = UUID()
     }
 
     var status: LectureStatus {
@@ -147,47 +154,67 @@ enum Store {
         UserDefaults.standard.set(true, forKey: key)
     }
 
-    /// Al estrenar versión, antes de abrir la biblioteca con ella: copia de la base de datos en Copias/<versión anterior>.
-    /// Si una actualización saliera mal, las clases siguen ahí. Se guardan las 3 últimas.
+    /// Da un identificador estable a lo que aún no lo tiene: lo creado antes de la 1.4. Uno distinto por fila.
+    @MainActor static func assignStableIDs(_ context: ModelContext) {
+        var changed = false
+        for s in (try? context.fetch(FetchDescriptor<Subject>(predicate: #Predicate { $0.uuid == nil }))) ?? [] { s.uuid = UUID(); changed = true }
+        for l in (try? context.fetch(FetchDescriptor<Lecture>(predicate: #Predicate { $0.uuid == nil }))) ?? [] { l.uuid = UUID(); changed = true }
+        for m in (try? context.fetch(FetchDescriptor<Material>(predicate: #Predicate { $0.uuid == nil }))) ?? [] { m.uuid = UUID(); changed = true }
+        if changed { context.saveReporting() }
+    }
+
+    static let versionKey = testDirectory == nil ? "lastOpenedVersion" : "lastOpenedVersion.test" // la prueba no toca la real
+
+    /// Al estrenar versión, antes de abrir la biblioteca con ella: copia completa en Copias/ (base de datos, audio y
+    /// material, con manifiesto; ver `LibraryBackup`). Si una actualización saliera mal, las clases siguen ahí.
+    /// Se guardan las 3 últimas, más las marcadas para conservar.
     /// La 1.0 no guardaba su versión: si hay biblioteca y no hay versión anotada, viene de la 1.0.
     static func backupOnNewVersion(_ dir: URL) {
-        let key = testDirectory == nil ? "lastOpenedVersion" : "lastOpenedVersion.test" // la prueba no toca la real
         let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
-        let previous = UserDefaults.standard.string(forKey: key)
+        let previous = UserDefaults.standard.string(forKey: versionKey)
         guard previous != current else { return }
-        let fm = FileManager.default
-        let files = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).filter { $0.hasPrefix("StudyAI.store") }
-        guard !files.isEmpty else { // instalación nueva: nada que copiar
-            UserDefaults.standard.set(current, forKey: key)
+        guard FileManager.default.fileExists(atPath: dir.appending(path: LibraryBackup.storePrefix).path) else {
+            UserDefaults.standard.set(current, forKey: versionKey) // instalación nueva: nada que copiar
             return
         }
         let backups = dir.appending(path: "Copias", directoryHint: .isDirectory)
-        let dest = backups.appending(path: "\(previous ?? "1.0") \(Date.now.formatted(.iso8601.year().month().day()))", directoryHint: .isDirectory)
+        let stamp = backupStamp.string(from: .now)
         do {
-            try fm.createDirectory(at: dest, withIntermediateDirectories: true)
-            for name in files where !fm.fileExists(atPath: dest.appending(path: name).path) {
-                try fm.copyItem(at: dir.appending(path: name), to: dest.appending(path: name))
-            }
+            try LibraryBackup.make(from: dir, to: backups.appending(path: "\(previous ?? "1.0") \(stamp)", directoryHint: .isDirectory),
+                                   version: previous ?? "1.0")
         } catch {
             // Sin anotar la versión: se vuelve a intentar en el próximo arranque.
             NSLog("%@", "StudyAI: no se pudo copiar la biblioteca antes de actualizar: \(error)")
             return
         }
-        UserDefaults.standard.set(current, forKey: key)
-        let old = ((try? fm.contentsOfDirectory(at: backups, includingPropertiesForKeys: [.creationDateKey])) ?? [])
-            .sorted { ((try? $0.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast) > ((try? $1.resourceValues(forKeys: [.creationDateKey]).creationDate) ?? .distantPast) }
-        for url in old.dropFirst(3) { try? fm.removeItem(at: url) }
+        UserDefaults.standard.set(current, forKey: versionKey)
+        LibraryBackup.prune(backups, keeping: 3)
     }
 
     /// Carpeta de datos alternativa para probar con una copia de la biblioteca sin tocar la real.
     static let testDirectory = ProcessInfo.processInfo.environment["STUDYAI_STORE_DIR"].map { URL(fileURLWithPath: $0, isDirectory: true) }
     static let directory = testDirectory ?? URL.applicationSupportDirectory.appending(path: "StudyAI", directoryHint: .isDirectory)
 
+    /// «2026-12-10 143205»: fecha y hora, para que dos copias del mismo día no choquen.
+    private static let backupStamp: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd HHmmss"
+        return f
+    }()
+
+    static var backupsDirectory: URL { directory.appending(path: "Copias", directoryHint: .isDirectory) }
+
     static func container() throws -> ModelContainer {
         let dir = directory
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         backupOnNewVersion(dir)
-        let config = ModelConfiguration(url: dir.appending(path: "StudyAI.store"))
+        return try open(dir)
+    }
+
+    /// Abre (o crea, si no hay) la biblioteca de `dir`. Las comprobaciones previas están en `LibraryGuard`.
+    static func open(_ dir: URL) throws -> ModelContainer {
+        let config = ModelConfiguration(url: dir.appending(path: LibraryBackup.storePrefix))
         return try ModelContainer(for: Subject.self, Lecture.self, TranscriptSegment.self, Material.self, configurations: config)
     }
 }

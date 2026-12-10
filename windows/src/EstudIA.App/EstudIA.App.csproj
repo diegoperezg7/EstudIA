@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- La app de Windows (WinUI 3, sin empaquetar). Solo compila en Windows: está fuera de EstudIA.sln y la compila
+       el CI (.github/workflows/windows.yml). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>EstudIA.App</RootNamespace>
+    <AssemblyName>EstudIA</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <DefaultLanguage>es-ES</DefaultLanguage>
+    <!-- Los avisos del SDK de WinUI no dependen de este código: aquí no se tratan como errores. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Transcribir con la gráfica mediante Vulkan (sirve el driver normal de NVIDIA, AMD o Intel); si no hay, con el
+         procesador (runtime de CPU, que trae EstudIA.Transcription). -->
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+    <!-- Lo mismo para los resúmenes (llama.cpp): Vulkan y, si no hay gráfica, procesador. -->
+    <PackageReference Include="LLamaSharp.Backend.Vulkan" Version="0.30.0" />
+    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.30.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EstudIA.Core/EstudIA.Core.csproj" />
+    <ProjectReference Include="../EstudIA.Audio/EstudIA.Audio.csproj" />
+    <ProjectReference Include="../EstudIA.Transcription/EstudIA.Transcription.csproj" />
+    <ProjectReference Include="../EstudIA.Study/EstudIA.Study.csproj" />
+  </ItemGroup>
+</Project>

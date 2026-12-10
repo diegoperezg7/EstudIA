@@ -107,7 +107,9 @@ struct LectureDetailView: View {
                 onDelete()
             }
         } message: {
-            Text("Se borran la transcripción, los apuntes y tus notas. No se puede deshacer.")
+            Text(CloudSync.shared.isInCloud(lecture)
+                 ? "Se borran la transcripción, los apuntes y tus notas, en este Mac y en la nube. No se puede deshacer."
+                 : "Se borran la transcripción, los apuntes y tus notas. No se puede deshacer.")
         }
         .id(lecture.persistentModelID)
     }
@@ -171,6 +173,11 @@ struct LectureDetailView: View {
             Button("Copiar todo") {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(lecture.markdown(), forType: .string)
+            }
+            if CloudSync.shared.isInCloud(lecture) {
+                Divider()
+                // Solo en la nube: en este Mac la clase no cambia.
+                Button("Quitar de la nube") { Task { await CloudSync.shared.removeFromCloud(lecture) } }
             }
         } label: {
             Label("Exportar", systemImage: "square.and.arrow.up")

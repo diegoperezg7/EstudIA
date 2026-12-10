@@ -30,7 +30,7 @@
 | **Material de la clase** | Añade el PDF o el PowerPoint del profesor: se usa en los apuntes y, al leer la transcripción, salta sola a la diapositiva de la que se habla. |
 | **Avisa cuando empieza una clase** | Al entrar en una reunión de Zoom o poner un vídeo de clase, la píldora pregunta «¿Grabar esta clase?». Nunca graba sola. |
 | **Píldora y barra de menús** | Una cápsula flotante con ondas que siguen al sonido, y el icono de arriba para grabar, pausar y abrir las últimas clases. |
-| **Se actualiza sola** | Con Sparkle desde las releases de este repositorio. Las clases no se tocan y se guarda una copia antes de cada versión nueva. |
+| **Se actualiza sola** | Con Sparkle desde las releases de este repositorio. Las clases no se tocan y se guarda una copia completa (base de datos, audio y material) antes de cada versión nueva. |
 
 <table>
   <tr>
@@ -107,6 +107,26 @@ open build/EstudIA.app --args --fake-class "UNIR · Tema 5"   # simula una clase
 open --env STUDYAI_NO_VISION=1 build/EstudIA.app ...   # sin detectar quién habla (para medir consumo)
 open build/EstudIA.app --args --dark                   # fuerza el modo oscuro
 ```
+
+### Copias y actualizaciones de la biblioteca
+
+Al estrenar versión, antes de abrir la biblioteca, la app copia en `Copias/<versión anterior> <fecha hora>/` la base
+de datos (con `-wal` y `-shm`), `Audio/` y `Materiales/`, con un `manifest.json` que guarda el tamaño y la huella
+SHA-256 de cada fichero. En APFS los ficheros se clonan, así que la copia apenas ocupa disco. Se guardan las 3
+últimas; una copia con un fichero `.conservar` dentro no se borra nunca. Si la base de datos no abre, o falta
+cuando la app ya se había usado, la app lo explica y se cierra: nunca crea una biblioteca vacía en su lugar.
+
+```bash
+# Una biblioteca ficticia de la 1.3 (Tests/Fixtures/library-v1.3) → la abre esta versión sin perder nada:
+# compara cada clase con expected.json, da identificadores estables y restaura la copia.
+swift build && .build/debug/StudyAI --selftest-library-upgrade Tests/Fixtures/library-v1.3
+
+scripts/inspect-library.sh       # recuentos y esquema de la biblioteca de este Mac, sin modificarla
+scripts/make-fixture-v1.3.sh     # regenera el fixture (solo si cambia)
+```
+
+Para restaurar una copia a mano, con EstudIA cerrado: mover la carpeta `StudyAI` actual a otro sitio y copiar el
+contenido de la copia (sin `manifest.json`) en una carpeta `StudyAI` nueva.
 
 ### Estructura
 

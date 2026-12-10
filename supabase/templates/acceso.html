@@ -1,0 +1,8 @@
+<!-- Plantilla «Magic link or OTP» de Auth (Emails → Templates). Asunto: Tu código de EstudIA
+     Solo se puede editar con SMTP propio (ver supabase/README.md). Lleva el código y no el enlace: la app y la
+     página del conector piden el código; un enlace no les sirve. -->
+<div style="font-family: -apple-system, 'Inter', 'Helvetica Neue', Arial, sans-serif; color: #111111; max-width: 480px;">
+  <p style="font-size: 16px; margin: 0 0 16px;">Tu código para entrar en EstudIA:</p>
+  <p style="font-size: 32px; font-weight: 600; letter-spacing: 4px; margin: 0 0 16px;">{{ .Token }}</p>
+  <p style="font-size: 14px; color: #555555; margin: 0;">Escríbelo en EstudIA, en Ajustes → Cuenta y nube. Caduca en una hora. Si no lo has pedido tú, ignora este correo.</p>
+</div>
