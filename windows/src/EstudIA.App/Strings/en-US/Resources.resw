@@ -51,4 +51,12 @@
   <data name="CloudInCloud" xml:space="preserve"><value>In the cloud: {0} of {1} finished classes. Changes are copied automatically.</value></data>
   <data name="CloudCopying" xml:space="preserve"><value>Copying and checking: {0} of {1}…</value></data>
   <data name="CloudBackupFailed" xml:space="preserve"><value>Could not save the library backup, so nothing was uploaded. Check free disk space.</value></data>
+  <data name="DownloadingStudyModel" xml:space="preserve"><value>Downloading the summary model (2.5 GB, first time only).</value></data>
+  <data name="SummarizingFormat" xml:space="preserve"><value>Summarizing “{0}”…</value></data>
+  <data name="SummaryFailed" xml:space="preserve"><value>Could not write the summary. The transcript is saved; try again.</value></data>
+  <data name="StateReady" xml:space="preserve"><value>summarized</value></data>
+  <data name="SummaryHeader" xml:space="preserve"><value>SUMMARY</value></data>
+  <data name="QuestionsHeader" xml:space="preserve"><value>REVIEW QUESTIONS</value></data>
+  <data name="NotesHeader" xml:space="preserve"><value>NOTES</value></data>
+  <data name="TranscriptHeader" xml:space="preserve"><value>TRANSCRIPT</value></data>
 </root>

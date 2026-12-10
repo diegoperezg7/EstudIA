@@ -51,4 +51,12 @@
   <data name="CloudInCloud" xml:space="preserve"><value>En la nube: {0} de {1} clases terminadas. Los cambios se copian solos.</value></data>
   <data name="CloudCopying" xml:space="preserve"><value>Copiando y comprobando: {0} de {1}…</value></data>
   <data name="CloudBackupFailed" xml:space="preserve"><value>No se pudo guardar la copia de la biblioteca, así que no se ha subido nada. Comprueba el espacio libre.</value></data>
+  <data name="DownloadingStudyModel" xml:space="preserve"><value>Descargando el modelo de resúmenes (2,5 GB, solo la primera vez).</value></data>
+  <data name="SummarizingFormat" xml:space="preserve"><value>Haciendo el resumen de «{0}»…</value></data>
+  <data name="SummaryFailed" xml:space="preserve"><value>No se pudo hacer el resumen. La transcripción está guardada; vuelve a intentarlo.</value></data>
+  <data name="StateReady" xml:space="preserve"><value>con resumen</value></data>
+  <data name="SummaryHeader" xml:space="preserve"><value>RESUMEN</value></data>
+  <data name="QuestionsHeader" xml:space="preserve"><value>PREGUNTAS DE REPASO</value></data>
+  <data name="NotesHeader" xml:space="preserve"><value>APUNTES</value></data>
+  <data name="TranscriptHeader" xml:space="preserve"><value>TRANSCRIPCIÓN</value></data>
 </root>

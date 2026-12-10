@@ -9,7 +9,12 @@ public partial class App : Application
 {
     private Window? _window;
 
-    public App() => InitializeComponent();
+    public App()
+    {
+        // Resúmenes con la gráfica (Vulkan); si no la hay o falla, con el procesador.
+        LLama.Native.NativeLibraryConfig.All.WithVulkan(true).WithAutoFallback(true);
+        InitializeComponent();
+    }
 
     /// <summary>%LOCALAPPDATA%\EstudIA: todo lo de la app vive aquí.</summary>
     public static string DataFolder { get; } =

@@ -11,13 +11,17 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit.v3" Version="3.1.0" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <!-- llama.cpp para el test con el modelo de verdad (en macOS con Metal). -->
+    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.30.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/EstudIA.Core/EstudIA.Core.csproj" />
     <ProjectReference Include="../../src/EstudIA.Transcription/EstudIA.Transcription.csproj" />
+    <ProjectReference Include="../../src/EstudIA.Study/EstudIA.Study.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Los vectores compartidos con la app de Mac. -->
     <None Include="../../../shared/fixtures/*.json" LinkBase="fixtures" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="fixtures/*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -19,6 +19,12 @@ public sealed class ModelStore(string folder, HttpClient http)
         "394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2",
         new Uri("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin"));
 
+    /// <summary>Qwen3 4B (licencia Apache 2.0) a 4 bits, del repositorio oficial de Qwen: apuntes, resumen y preguntas.</summary>
+    public static readonly ModelInfo Qwen3_4B = new(
+        "Qwen3-4B-Q4_K_M.gguf", 2_497_280_256,
+        "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+        new Uri("https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf"));
+
     public sealed class BadModelException(string file) : Exception($"El modelo descargado ({file}) no es el esperado y se ha borrado. Vuelve a intentarlo.");
 
     /// <summary>La conexión se cortó antes de terminar. Lo descargado se guarda y el siguiente intento sigue desde ahí.</summary>

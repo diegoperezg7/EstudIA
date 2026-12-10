@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Apuntes, resumen y preguntas con un modelo local (llama.cpp vía LLamaSharp). Sin backend nativo aquí: los tests
+       usan el de CPU y la app de Windows el de Vulkan. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>EstudIA.Study</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="LLamaSharp" Version="0.30.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EstudIA.Core/EstudIA.Core.csproj" />
+  </ItemGroup>
+</Project>

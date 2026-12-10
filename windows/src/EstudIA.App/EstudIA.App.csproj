@@ -25,10 +25,14 @@
     <!-- Transcribir con la gráfica mediante Vulkan (sirve el driver normal de NVIDIA, AMD o Intel); si no hay, con el
          procesador (runtime de CPU, que trae EstudIA.Transcription). -->
     <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+    <!-- Lo mismo para los resúmenes (llama.cpp): Vulkan y, si no hay gráfica, procesador. -->
+    <PackageReference Include="LLamaSharp.Backend.Vulkan" Version="0.30.0" />
+    <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.30.0" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../EstudIA.Core/EstudIA.Core.csproj" />
     <ProjectReference Include="../EstudIA.Audio/EstudIA.Audio.csproj" />
     <ProjectReference Include="../EstudIA.Transcription/EstudIA.Transcription.csproj" />
+    <ProjectReference Include="../EstudIA.Study/EstudIA.Study.csproj" />
   </ItemGroup>
 </Project>

@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using EstudIA.Audio;
 using EstudIA.Core.Library;
 using EstudIA.Core.Recording;
+using EstudIA.Study;
 using EstudIA.Transcription;
 using Microsoft.UI.Dispatching;
 using Microsoft.Windows.ApplicationModel.Resources;
@@ -16,8 +17,8 @@ public sealed record RecordingRow(Guid Id, string Title, string Detail);
 
 /// <summary>
 /// Pantalla principal: grabar, ver cómo llega el sonido, la lista de clases y leer una. Al parar, la grabación entra
-/// en una cola de trabajo de una en una (descargar el modelo la primera vez y transcribir); al abrir la app se retoma
-/// lo que se quedó a medias.
+/// en una cola de trabajo de una en una (descargar los modelos la primera vez, transcribir y resumir); al abrir la app
+/// se retoma lo que se quedó a medias.
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject
 {
@@ -75,8 +76,13 @@ public sealed partial class MainViewModel : ObservableObject
 
         // Lo que no llegó a transcribirse (se cerró la app, faltaba el modelo…) vuelve a la cola, de la más antigua a la
         // más nueva.
+        EnqueueUnfinished();
+    }
+
+    private void EnqueueUnfinished()
+    {
         foreach (var r in ChunkedRecorder.List(App.RecordingsFolder).Reverse())
-            if (r.State != ChunkedRecorder.Recording && _library.Get(r.Id) is not { IsFinished: true })
+            if (r.State != ChunkedRecorder.Recording && _library.Get(r.Id) is var l && (l is not { IsFinished: true } || LectureStudy.Needs(l)))
                 Enqueue(FolderOf(r.Id));
     }
 
@@ -153,9 +159,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void Retry()
     {
         Error = null;
-        foreach (var r in ChunkedRecorder.List(App.RecordingsFolder).Reverse())
-            if (r.State != ChunkedRecorder.Recording && _library.Get(r.Id) is not { IsFinished: true })
-                Enqueue(FolderOf(r.Id));
+        EnqueueUnfinished();
     }
 
     private async Task RunQueueAsync()
@@ -192,6 +196,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     private async Task ProcessAsync(string folder)
     {
+        var id = Guid.Parse(Path.GetFileName(folder));
+        if (_library.Get(id) is not { IsFinished: true }) await TranscribeAsync(folder);
+        if (_library.Get(id) is { } lecture && LectureStudy.Needs(lecture)) await SummarizeAsync(lecture);
+    }
+
+    private async Task TranscribeAsync(string folder)
+    {
         if (_transcriber is null)
         {
             if (!_models.IsReady(ModelStore.WhisperTurbo))
@@ -212,6 +223,48 @@ public sealed partial class MainViewModel : ObservableObject
         await Task.Run(() => RecordingProcessor.ProcessAsync(_library, transcriber, folder, "es-ES", percent));
     }
 
+    /// <summary>
+    /// Apuntes, resumen y preguntas con el modelo local. Si falla, la transcripción ya está guardada y la clase se
+    /// puede leer; «Reintentar» lo vuelve a intentar.
+    /// </summary>
+    private async Task SummarizeAsync(Lecture lecture)
+    {
+        // Nunca los dos modelos a la vez en la gráfica: Whisper se suelta y se vuelve a cargar en la siguiente grabación.
+        _transcriber?.Dispose();
+        _transcriber = null;
+        try
+        {
+            if (!_models.IsReady(ModelStore.Qwen3_4B))
+            {
+                Work = S("DownloadingStudyModel");
+                var size = ModelStore.Qwen3_4B.Size;
+                var downloaded = new Progress<long>(b => WorkProgress = b * 100.0 / size);
+                await Task.Run(() => _models.EnsureAsync(ModelStore.Qwen3_4B, downloaded));
+            }
+            Work = string.Format(CultureInfo.CurrentCulture, S("SummarizingFormat"), lecture.Title);
+            WorkProgress = 0;
+            var progress = new Progress<StudyProgress>(p => WorkProgress = p.Stage switch
+            {
+                StudyStage.Notes => 90.0 * p.Done / Math.Max(1, p.Total),
+                StudyStage.Sections => 90,
+                _ => 95,
+            });
+            var path = _models.PathOf(ModelStore.Qwen3_4B);
+            await Task.Run(async () =>
+            {
+                using var model = new LlamaModel(path);
+                await LectureStudy.ApplyAsync(_library, new StudyProcessor(model), lecture.Id, HasDefaultTitle, progress);
+            });
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            Error = ex is ModelStore.BadModelException or ModelStore.IncompleteException ? ex.Message : S("SummaryFailed");
+        }
+    }
+
+    private static bool HasDefaultTitle(Lecture l) =>
+        l.Title == RecordingProcessor.DefaultTitle(DateTimeOffset.FromUnixTimeMilliseconds(l.RecordedAtMs), l.Language);
+
     // ---- Lista y lectura ----
 
     private void LoadList()
@@ -225,7 +278,8 @@ public sealed partial class MainViewModel : ObservableObject
             var state = (r.State, lecture?.Status) switch
             {
                 (ChunkedRecorder.Recording, _) => S("StateRecording"),
-                (_, LectureStatus.Ready or LectureStatus.TranscriptOnly) => S("StateTranscribed"),
+                (_, LectureStatus.Ready) => S("StateReady"),
+                (_, LectureStatus.TranscriptOnly) => S("StateTranscribed"),
                 _ when _queued.Contains(FolderOf(r.Id)) => S("StatePending"),
                 (ChunkedRecorder.Interrupted, _) => S("StateInterrupted"),
                 _ => S("StateNotTranscribed"),
@@ -235,6 +289,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         ListEmpty = Recordings.Count == 0;
         Selected = Recordings.FirstOrDefault(r => r.Id == selected);
+        OnSelectedChanged(Selected);
     }
 
     partial void OnSelectedChanged(RecordingRow? value)
@@ -247,10 +302,26 @@ public sealed partial class MainViewModel : ObservableObject
         }
         SelectedTitle = lecture.Title;
         var sb = new StringBuilder();
+        if (!string.IsNullOrWhiteSpace(lecture.Summary))
+            sb.AppendLine(S("SummaryHeader")).AppendLine().AppendLine(Plain(lecture.Summary)).AppendLine();
+        if (lecture.ReviewQuestions.Count > 0)
+        {
+            sb.AppendLine(S("QuestionsHeader")).AppendLine();
+            for (var i = 0; i < lecture.ReviewQuestions.Count; i++) sb.Append(i + 1).Append(". ").AppendLine(lecture.ReviewQuestions[i]);
+            sb.AppendLine();
+        }
+        if (!string.IsNullOrWhiteSpace(lecture.NotesMd))
+            sb.AppendLine(S("NotesHeader")).AppendLine().AppendLine(Plain(lecture.NotesMd)).AppendLine();
+        var hasStudy = sb.Length > 0;
+        if (hasStudy && lecture.Segments.Count > 0) sb.AppendLine(S("TranscriptHeader")).AppendLine();
         foreach (var s in lecture.Segments)
             sb.Append('[').Append(Clock(s.StartMs)).Append("] ").AppendLine(s.Text);
-        SelectedText = sb.Length > 0 ? sb.ToString() : S("EmptyTranscript");
+        SelectedText = lecture.Segments.Count > 0 || hasStudy ? sb.ToString() : S("EmptyTranscript");
     }
+
+    /// <summary>El Markdown del resumen y los apuntes, legible como texto: sin «###» ni «**».</summary>
+    private static string Plain(string md) =>
+        string.Join('\n', md.ReplaceLineEndings("\n").Split('\n').Select(l => (l.StartsWith("### ", StringComparison.Ordinal) ? l[4..] : l).Replace("**", "", StringComparison.Ordinal)));
 
     /// <summary>[m:ss] o [h:mm:ss], como en el Mac y en el conector.</summary>
     private static string Clock(long ms) => Duration(TimeSpan.FromMilliseconds(ms));
