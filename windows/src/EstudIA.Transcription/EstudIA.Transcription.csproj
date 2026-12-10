@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Transcripción local con Whisper (whisper.cpp vía Whisper.net). El runtime de CPU va aquí y funciona también en
+       macOS para las pruebas; el de CUDA lo añade la app de Windows según la gráfica. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>EstudIA.Transcription</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../EstudIA.Core/EstudIA.Core.csproj" />
+  </ItemGroup>
+</Project>

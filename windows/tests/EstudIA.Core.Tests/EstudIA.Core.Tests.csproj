@@ -14,6 +14,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/EstudIA.Core/EstudIA.Core.csproj" />
+    <ProjectReference Include="../../src/EstudIA.Transcription/EstudIA.Transcription.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Los vectores compartidos con la app de Mac. -->
