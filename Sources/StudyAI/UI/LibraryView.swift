@@ -16,7 +16,7 @@ struct LibraryView: View {
     @AppStorage("classLanguage") private var language: ClassLanguage = .spanish
     @AppStorage("onboardingDone") private var onboardingDone = false
     @State private var showOnboarding = false
-    @State private var showSettings = false
+    @State private var showSettings = CommandLine.arguments.contains("--settings") // para capturas
 
     var body: some View {
         Group {

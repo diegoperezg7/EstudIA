@@ -23,6 +23,7 @@ struct StudyAIApp: App {
         Self.recoverInterruptedRecordings(container.mainContext)
         Store.mergeShortParagraphs(container.mainContext)
         Store.assignStableIDs(container.mainContext)
+        CloudSync.shared.start(container.mainContext)
         AppDelegate.session = session
         ClassDetector.shared.start(session: session)
         _ = Updates.controller

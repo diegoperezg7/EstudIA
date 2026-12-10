@@ -47,6 +47,7 @@ supabase db push --linked --dry-run    # qué migraciones faltan
 supabase db push --linked              # aplicarlas
 scripts/test-supabase.sh               # aislamiento entre cuentas, en una transacción que se deshace
 scripts/test-supabase.sh --dry-run     # igual, aplicando antes las migraciones dentro de la transacción
+scripts/test-nube.sh                   # la app copia la biblioteca de prueba con dos cuentas de prueba y lo verifica
 ```
 
 ## Dar de alta a alguien

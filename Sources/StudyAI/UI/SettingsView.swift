@@ -173,11 +173,16 @@ struct SettingsView: View {
                     AssistantsCard()
                 }
 
-                Label("Tus clases no salen de este Mac, salvo lo que ChatGPT o Claude lean cuando les preguntes por ellas y, si lo eliges arriba, lo que se envíe a la nube para escribir el resumen.", systemImage: "lock.shield.fill")
+                section("Cuenta y nube", icon: "icloud.fill") {
+                    CloudCard()
+                }
+
+                Label("Tus clases no salen de este Mac, salvo lo que ChatGPT o Claude lean cuando les preguntes por ellas, lo que se envíe a la nube para escribir el resumen si lo eliges arriba y, si copias tu biblioteca a tu cuenta, sus textos (nunca el audio ni el material).", systemImage: "lock.shield.fill")
                     .font(.callout).foregroundStyle(.secondary)
             }
             .padding(24)
         }
+        .defaultScrollAnchor(CommandLine.arguments.contains("--settings-bottom") ? .bottom : .top) // para capturas
         .frame(maxWidth: 760)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Theme.canvas)

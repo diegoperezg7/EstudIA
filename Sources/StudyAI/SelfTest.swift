@@ -17,6 +17,9 @@ enum SelfTest {
             case "--selftest-library-upgrade":
                 // biblioteca de una versión anterior (Tests/Fixtures/library-v1.3) → la abre esta versión sin perder nada
                 try await LibraryUpgradeTest.run(fixture: URL(fileURLWithPath: args[0], isDirectory: true))
+            case "--selftest-cloud":
+                // biblioteca de prueba (STUDYAI_STORE_DIR) + cuentas de prueba → copia a la nube verificada
+                try await CloudSyncTest.run()
             case "--selftest-chat":
                 // texto de transcripción + mensaje → respuesta y acción
                 let text = try String(contentsOfFile: args[0], encoding: .utf8)
