@@ -59,4 +59,18 @@
   <data name="QuestionsHeader" xml:space="preserve"><value>REVIEW QUESTIONS</value></data>
   <data name="NotesHeader" xml:space="preserve"><value>NOTES</value></data>
   <data name="TranscriptHeader" xml:space="preserve"><value>TRANSCRIPT</value></data>
+  <data name="ChatExpander.Header" xml:space="preserve"><value>Ask about this class</value></data>
+  <data name="ChatBox.PlaceholderText" xml:space="preserve"><value>Ask something, or say “add to my notes…”</value></data>
+  <data name="ChatSend.Content" xml:space="preserve"><value>Send</value></data>
+  <data name="ChatUndo.Content" xml:space="preserve"><value>Undo the last change</value></data>
+  <data name="ChatYou" xml:space="preserve"><value>You</value></data>
+  <data name="ChatAssistant" xml:space="preserve"><value>EstudIA</value></data>
+  <data name="ChatWaiting" xml:space="preserve"><value>Waiting for the current work to finish…</value></data>
+  <data name="ChatThinking" xml:space="preserve"><value>Thinking…</value></data>
+  <data name="ChatFailed" xml:space="preserve"><value>Could not answer. Try again.</value></data>
+  <data name="ChatNeedsModel" xml:space="preserve"><value>Chat uses the summary model, which downloads after the first class.</value></data>
+  <data name="ChatAddedSummary" xml:space="preserve"><value>Added to the summary:</value></data>
+  <data name="ChatAddedNotes" xml:space="preserve"><value>Added to your notes:</value></data>
+  <data name="ChatUndone" xml:space="preserve"><value>Undone.</value></data>
+  <data name="ChatUndoBlocked" xml:space="preserve"><value>Not undone because you changed it afterwards.</value></data>
 </root>

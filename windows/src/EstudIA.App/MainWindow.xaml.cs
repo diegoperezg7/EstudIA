@@ -40,4 +40,12 @@ public sealed partial class MainWindow : Window
             }
         };
     }
+
+    /// <summary>Intro envía la pregunta.</summary>
+    private void ChatBox_KeyDown(object sender, Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
+    {
+        if (e.Key != Windows.System.VirtualKey.Enter) return;
+        e.Handled = true;
+        if (ViewModel.Chat.SendCommand.CanExecute(null)) ViewModel.Chat.SendCommand.Execute(null);
+    }
 }

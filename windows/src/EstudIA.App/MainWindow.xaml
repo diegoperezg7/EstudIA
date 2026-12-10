@@ -105,6 +105,10 @@
     <!-- Derecha: la clase elegida, con los minutos para encontrar cada parte. -->
     <Border Grid.Row="2" Grid.Column="1" BorderBrush="{ThemeResource CardBorder}" BorderThickness="1" CornerRadius="8">
       <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <TextBlock x:Uid="NoSelection" Opacity="0.7" Margin="24" TextWrapping="Wrap"
                    Visibility="{x:Bind ViewModel.NoSelection, Mode=OneWay}" />
         <ScrollViewer Padding="24" Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
@@ -113,6 +117,38 @@
             <TextBlock Text="{x:Bind ViewModel.SelectedText, Mode=OneWay}" TextWrapping="Wrap" IsTextSelectionEnabled="True" LineHeight="24" />
           </StackPanel>
         </ScrollViewer>
+        <!-- Preguntar sobre la clase abierta (solo cuando ya está transcrita). -->
+        <Expander Grid.Row="1" x:Uid="ChatExpander" Margin="16,0,16,16" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                  Visibility="{x:Bind ViewModel.Chat.Available, Mode=OneWay}">
+          <StackPanel Spacing="12">
+            <ScrollViewer MaxHeight="240">
+              <ItemsControl ItemsSource="{x:Bind ViewModel.Chat.Messages}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="local:ChatItem">
+                    <StackPanel Spacing="4" Margin="0,0,0,12">
+                      <TextBlock Text="{x:Bind Who}" Style="{StaticResource CaptionTextBlockStyle}" Opacity="0.7" />
+                      <TextBlock Text="{x:Bind Text}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+            <TextBlock Text="{x:Bind ViewModel.Chat.Status, Mode=OneWay}" TextWrapping="Wrap" Opacity="0.7"
+                       Visibility="{x:Bind ViewModel.Chat.HasStatus, Mode=OneWay}" />
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <TextBox x:Uid="ChatBox" Text="{x:Bind ViewModel.Chat.Input, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       IsEnabled="{x:Bind ViewModel.Chat.Idle, Mode=OneWay}" KeyDown="ChatBox_KeyDown" />
+              <Button Grid.Column="1" x:Uid="ChatSend" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.Chat.SendCommand}"
+                      IsEnabled="{x:Bind ViewModel.Chat.Idle, Mode=OneWay}" />
+            </Grid>
+            <HyperlinkButton x:Uid="ChatUndo" Padding="0" Command="{x:Bind ViewModel.Chat.UndoCommand}"
+                             Visibility="{x:Bind ViewModel.Chat.CanUndo, Mode=OneWay}" />
+          </StackPanel>
+        </Expander>
       </Grid>
     </Border>
   </Grid>

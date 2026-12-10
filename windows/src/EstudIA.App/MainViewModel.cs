@@ -32,6 +32,10 @@ public sealed partial class MainViewModel : ObservableObject
     private MicrophoneRecorder? _recorder;
     private Transcriber? _transcriber;
     private bool _working;
+    /// <summary>La gráfica, de uno en uno: transcribir, resumir o el chat.</summary>
+    private readonly SemaphoreSlim _gpu = new(1, 1);
+
+    public ChatViewModel Chat { get; }
 
     [ObservableProperty] public partial bool IsRecording { get; set; }
     [ObservableProperty] public partial string Elapsed { get; set; } = "0:00";
@@ -62,6 +66,7 @@ public sealed partial class MainViewModel : ObservableObject
         _dispatcher = dispatcher;
         _library = library;
         _models = models;
+        Chat = new ChatViewModel(library, models, _gpu, () => OnSelectedChanged(Selected));
         _timer = dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(100);
         _timer.Tick += (_, _) => Refresh();
@@ -170,6 +175,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             while (_pending.TryDequeue(out var folder))
             {
+                await _gpu.WaitAsync();
                 try
                 {
                     await ProcessAsync(folder);
@@ -181,6 +187,7 @@ public sealed partial class MainViewModel : ObservableObject
                 }
                 finally
                 {
+                    _gpu.Release();
                     _queued.Remove(folder);
                     Work = null;
                     WorkProgress = 0;
@@ -294,6 +301,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     partial void OnSelectedChanged(RecordingRow? value)
     {
+        Chat.Open(value is null ? null : _library.Get(value.Id));
         if (value is null || _library.Get(value.Id) is not { IsFinished: true } lecture)
         {
             SelectedTitle = value?.Title ?? "";

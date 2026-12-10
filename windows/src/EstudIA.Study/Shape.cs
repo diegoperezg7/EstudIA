@@ -47,6 +47,7 @@ public sealed record Shape(IReadOnlyList<Field> Fields)
         {
             var value = f.Kind switch
             {
+                FieldKind.Text when f.Options is { Count: > 0 } o => "( " + string.Join(" | ", o.Select(x => $"\"\\\"{x}\\\"\"")) + " )",
                 FieldKind.Text => "str",
                 FieldKind.TextList => f.NonEmpty ? "strs1" : "strs",
                 _ => ObjectList(f, $"{name}-{f.Name.Replace('_', '-')}", rules),
@@ -67,8 +68,12 @@ public sealed record Shape(IReadOnlyList<Field> Fields)
 public enum FieldKind { Text, TextList, ObjectList }
 
 /// <param name="NonEmpty">La gramática exige al menos un elemento: un modelo pequeño a veces cierra la lista sin escribir nada.</param>
-public sealed record Field(string Name, FieldKind Kind, string Description, Shape? Item = null, bool NonEmpty = false)
+/// <param name="Options">Si hay, el texto solo puede ser uno de estos valores.</param>
+public sealed record Field(string Name, FieldKind Kind, string Description, Shape? Item = null, bool NonEmpty = false,
+                           IReadOnlyList<string>? Options = null)
 {
+    public static Field Choice(string name, string description, params string[] options) =>
+        new(name, FieldKind.Text, description, Options: options);
     public static Field Text(string name, string description) => new(name, FieldKind.Text, description);
     public static Field Texts(string name, string description, bool nonEmpty = false) => new(name, FieldKind.TextList, description, NonEmpty: nonEmpty);
     public static Field Objects(string name, string description, Shape item, bool nonEmpty = false) => new(name, FieldKind.ObjectList, description, item, nonEmpty);

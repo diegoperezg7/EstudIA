@@ -59,4 +59,18 @@
   <data name="QuestionsHeader" xml:space="preserve"><value>PREGUNTAS DE REPASO</value></data>
   <data name="NotesHeader" xml:space="preserve"><value>APUNTES</value></data>
   <data name="TranscriptHeader" xml:space="preserve"><value>TRANSCRIPCIÓN</value></data>
+  <data name="ChatExpander.Header" xml:space="preserve"><value>Preguntar sobre esta clase</value></data>
+  <data name="ChatBox.PlaceholderText" xml:space="preserve"><value>Pregunta algo, o pide «apunta en mis notas…»</value></data>
+  <data name="ChatSend.Content" xml:space="preserve"><value>Enviar</value></data>
+  <data name="ChatUndo.Content" xml:space="preserve"><value>Deshacer el último cambio</value></data>
+  <data name="ChatYou" xml:space="preserve"><value>Tú</value></data>
+  <data name="ChatAssistant" xml:space="preserve"><value>EstudIA</value></data>
+  <data name="ChatWaiting" xml:space="preserve"><value>Esperando a que termine el trabajo en curso…</value></data>
+  <data name="ChatThinking" xml:space="preserve"><value>Pensando…</value></data>
+  <data name="ChatFailed" xml:space="preserve"><value>No pude responder. Vuelve a intentarlo.</value></data>
+  <data name="ChatNeedsModel" xml:space="preserve"><value>El chat usa el modelo de resúmenes, que se descarga al terminar la primera clase.</value></data>
+  <data name="ChatAddedSummary" xml:space="preserve"><value>Añadido al resumen:</value></data>
+  <data name="ChatAddedNotes" xml:space="preserve"><value>Apuntado en tus notas:</value></data>
+  <data name="ChatUndone" xml:space="preserve"><value>Deshecho.</value></data>
+  <data name="ChatUndoBlocked" xml:space="preserve"><value>No lo he deshecho porque lo has cambiado después.</value></data>
 </root>
