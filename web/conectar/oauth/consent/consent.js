@@ -85,6 +85,12 @@
   });
 
   var $ = function (id) { return document.getElementById(id); };
+  // Dentro de un marco de otra web no se enseña nada: así nadie puede hacer pulsar «Permitir» por debajo de otra
+  // página. (En Vercel lo hacía la cabecera frame-ancestors; GitHub Pages no deja ponerla.)
+  if (window.top !== window.self) {
+    document.documentElement.innerHTML = "";
+    throw new Error("framed");
+  }
   var accessToken = null;
   var email = "";
   var authorizationId = new URLSearchParams(location.search).get("authorization_id");

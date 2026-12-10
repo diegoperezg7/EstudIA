@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
+  <!-- GitHub Pages no deja poner cabeceras: la política va aquí. frame-ancestors no vale en <meta>; lo cubre consent.js. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; connect-src 'self' https://xuljtabikqukpsgflmuj.supabase.co; font-src 'self' data:; form-action 'self'; img-src 'self' data:; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests">
   <title>EstudIA · Conectar</title>
-  <link rel="icon" href="/oauth/consent/icono.png">
+  <link rel="icon" href="icono.png">
   <style>
     :root {
       --bg: #ffffff;
@@ -99,7 +101,7 @@
 </head>
 <body>
   <main>
-    <div class="brand"><img src="/oauth/consent/icono.png" alt=""><span>EstudIA</span></div>
+    <div class="brand"><img src="icono.png" alt=""><span>EstudIA</span></div>
 
     <section id="loading">
       <p data-i18n="loading">Cargando…</p>
@@ -143,6 +145,6 @@
 
     <p id="error" class="error" role="alert"></p>
   </main>
-  <script src="/oauth/consent/consent.js"></script>
+  <script src="consent.js"></script>
 </body>
 </html>
