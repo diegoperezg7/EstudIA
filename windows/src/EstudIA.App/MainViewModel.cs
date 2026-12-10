@@ -15,6 +15,7 @@ public sealed record RecordingRow(Guid Id, string Title, string Detail);
 public sealed partial class MainViewModel : ObservableObject
 {
     private static readonly ResourceLoader Strings = new();
+    private readonly DispatcherQueue _dispatcher;
     private readonly DispatcherQueueTimer _timer;
     private MicrophoneRecorder? _recorder;
 
@@ -35,6 +36,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public MainViewModel(DispatcherQueue dispatcher)
     {
+        _dispatcher = dispatcher;
         _timer = dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromMilliseconds(100);
         _timer.Tick += (_, _) => Refresh();
@@ -61,7 +63,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             _recorder = new MicrophoneRecorder(App.RecordingsFolder);
-            _recorder.Failed += ex => _timer.DispatcherQueue.TryEnqueue(() => Error = S("MicrophoneLost"));
+            _recorder.Failed += ex => _dispatcher.TryEnqueue(() => Error = S("MicrophoneLost"));
             _recorder.Start();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
