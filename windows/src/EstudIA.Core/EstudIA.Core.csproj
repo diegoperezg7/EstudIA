@@ -1,8 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Lo que no depende de Windows: la forma de una clase en la nube, el cliente de Supabase, el estado de la copia.
-       Compila y se prueba también en macOS y Linux. -->
+  <!-- Lo que no depende de Windows: la biblioteca, la grabación en trozos, la forma de una clase en la nube, el cliente
+       de Supabase y el estado de la copia. Compila y se prueba también en macOS y Linux. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>EstudIA.Core</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+  </ItemGroup>
 </Project>
