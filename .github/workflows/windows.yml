@@ -1,4 +1,5 @@
-# App de Windows: compila y pasa los tests en Windows en cada push que toque windows/ o los vectores compartidos.
+# App de Windows: tests del núcleo y compilación de la app en Windows en cada push que toque windows/ o los
+# vectores compartidos. Deja la app compilada (x64, sin instalador ni firma) como artefacto descargable.
 name: Windows
 
 on:
@@ -22,3 +23,9 @@ jobs:
         with:
           dotnet-version: "10.0.x"
       - run: dotnet test EstudIA.sln -c Release
+      - run: dotnet publish src/EstudIA.App/EstudIA.App.csproj -c Release -r win-x64 -p:Platform=x64 --self-contained -o out/EstudIA
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EstudIA-windows-x64
+          path: windows/out/EstudIA
+          retention-days: 14

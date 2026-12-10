@@ -58,6 +58,21 @@ public sealed class RecordingTests : IDisposable
     }
 
     [Fact]
+    public void ListsNewestFirst()
+    {
+        using var a = ChunkedRecorder.Start(_root);
+        a.Write(Ramp(Wav.SampleRate));
+        a.Finish();
+        Thread.Sleep(5);
+        using var b = ChunkedRecorder.Start(_root);
+        Directory.CreateDirectory(Path.Combine(_root, "basura")); // carpeta sin grabacion.json: se ignora
+        var list = ChunkedRecorder.List(_root);
+        Assert.Equal([b.Id, a.Id], list.Select(i => i.Id));
+        Assert.Equal((ChunkedRecorder.Finished, TimeSpan.FromSeconds(1)), (list[1].State, list[1].Duration));
+        Assert.Equal(ChunkedRecorder.Recording, list[0].State);
+    }
+
+    [Fact]
     public void RepairDropsAHalfSample()
     {
         var path = Path.Combine(Directory.CreateDirectory(_root).FullName, "x.wav");

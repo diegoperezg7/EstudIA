@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EstudIA.Core", "src\EstudIA
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EstudIA.Core.Tests", "tests\EstudIA.Core.Tests\EstudIA.Core.Tests.csproj", "{A5240E53-CDAC-4922-B006-5A6DCDCF7A28}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EstudIA.Audio", "src\EstudIA.Audio\EstudIA.Audio.csproj", "{B140E898-C5B8-44D3-8DEE-F925DC8831A1}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,6 +45,18 @@ Global
 		{A5240E53-CDAC-4922-B006-5A6DCDCF7A28}.Release|x64.Build.0 = Release|Any CPU
 		{A5240E53-CDAC-4922-B006-5A6DCDCF7A28}.Release|x86.ActiveCfg = Release|Any CPU
 		{A5240E53-CDAC-4922-B006-5A6DCDCF7A28}.Release|x86.Build.0 = Release|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Debug|x64.Build.0 = Debug|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Debug|x86.Build.0 = Debug|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Release|x64.ActiveCfg = Release|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Release|x64.Build.0 = Release|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Release|x86.ActiveCfg = Release|Any CPU
+		{B140E898-C5B8-44D3-8DEE-F925DC8831A1}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

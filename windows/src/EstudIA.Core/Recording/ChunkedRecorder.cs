@@ -106,6 +106,23 @@ public sealed class ChunkedRecorder : IDisposable
     public static IReadOnlyList<string> ChunksOf(string folder) =>
         Directory.GetFiles(folder, "trozo-*.wav").Order(StringComparer.Ordinal).ToList();
 
+    /// <summary>Las grabaciones guardadas, de la más reciente a la más antigua.</summary>
+    public static IReadOnlyList<Info> List(string root)
+    {
+        if (!Directory.Exists(root)) return [];
+        var list = new List<Info>();
+        foreach (var dir in Directory.GetDirectories(root))
+        {
+            try
+            {
+                var path = Path.Combine(dir, "grabacion.json");
+                if (File.Exists(path) && JsonSerializer.Deserialize<Info>(File.ReadAllText(path), Json) is { } info) list.Add(info);
+            }
+            catch (JsonException) { }
+        }
+        return list.OrderByDescending(i => i.StartedAt).ToList();
+    }
+
     /// <summary>
     /// Al abrir la app: toda grabación que se quedó en «recording» se cortó (cierre, apagón, cuelgue). Se arreglan sus
     /// trozos y pasa a «interrupted», con lo que se salvó. No borra nada.

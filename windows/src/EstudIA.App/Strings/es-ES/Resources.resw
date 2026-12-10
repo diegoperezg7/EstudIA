@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Record" xml:space="preserve"><value>Grabar clase</value></data>
+  <data name="Stop" xml:space="preserve"><value>Parar</value></data>
+  <data name="RecoveredOne" xml:space="preserve"><value>Una grabación se cortó y se ha recuperado ({0} guardados). Está en la lista.</value></data>
+  <data name="RecoveredMany" xml:space="preserve"><value>{0} grabaciones se cortaron y se han recuperado. Están en la lista.</value></data>
+  <data name="RecoveredBar.Title" xml:space="preserve"><value>Grabación recuperada</value></data>
+  <data name="NoSoundBar.Title" xml:space="preserve"><value>No llega sonido</value></data>
+  <data name="NoSoundBar.Message" xml:space="preserve"><value>Hace 30 segundos que el micrófono no recoge nada. Comprueba que es el correcto y que Windows deja usarlo (Configuración › Privacidad › Micrófono). La grabación sigue.</value></data>
+  <data name="ErrorBar.Title" xml:space="preserve"><value>Micrófono</value></data>
+  <data name="MicrophoneUnavailable" xml:space="preserve"><value>No se puede usar el micrófono. Comprueba que hay uno conectado y que Windows deja usarlo a las aplicaciones de escritorio.</value></data>
+  <data name="MicrophoneLost" xml:space="preserve"><value>El micrófono ha dejado de responder. Lo grabado hasta ahora está guardado; para y vuelve a grabar.</value></data>
+  <data name="LevelBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nivel del micrófono</value></data>
+  <data name="RecordingsHeader.Text" xml:space="preserve"><value>Grabaciones</value></data>
+  <data name="EmptyList.Text" xml:space="preserve"><value>Aún no hay grabaciones.</value></data>
+  <data name="StateRecording" xml:space="preserve"><value>grabando</value></data>
+  <data name="StateInterrupted" xml:space="preserve"><value>cortada, recuperada</value></data>
+  <data name="StateFinished" xml:space="preserve"><value>terminada</value></data>
+  <data name="CloseWhileRecordingTitle" xml:space="preserve"><value>¿Parar la grabación?</value></data>
+  <data name="CloseWhileRecordingBody" xml:space="preserve"><value>Se está grabando. Si cierras, la grabación se para y se guarda.</value></data>
+  <data name="CloseWhileRecordingStop" xml:space="preserve"><value>Parar y cerrar</value></data>
+  <data name="CloseWhileRecordingKeep" xml:space="preserve"><value>Seguir grabando</value></data>
+</root>

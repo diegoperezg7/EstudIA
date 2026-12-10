@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Record" xml:space="preserve"><value>Record class</value></data>
+  <data name="Stop" xml:space="preserve"><value>Stop</value></data>
+  <data name="RecoveredOne" xml:space="preserve"><value>A recording was cut off and has been recovered ({0} saved). It is in the list.</value></data>
+  <data name="RecoveredMany" xml:space="preserve"><value>{0} recordings were cut off and have been recovered. They are in the list.</value></data>
+  <data name="RecoveredBar.Title" xml:space="preserve"><value>Recording recovered</value></data>
+  <data name="NoSoundBar.Title" xml:space="preserve"><value>No sound coming in</value></data>
+  <data name="NoSoundBar.Message" xml:space="preserve"><value>The microphone has picked up nothing for 30 seconds. Check that it is the right one and that Windows allows it (Settings › Privacy › Microphone). Recording continues.</value></data>
+  <data name="ErrorBar.Title" xml:space="preserve"><value>Microphone</value></data>
+  <data name="MicrophoneUnavailable" xml:space="preserve"><value>The microphone cannot be used. Check that one is connected and that Windows lets desktop apps use it.</value></data>
+  <data name="MicrophoneLost" xml:space="preserve"><value>The microphone stopped responding. What was recorded so far is saved; stop and record again.</value></data>
+  <data name="LevelBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Microphone level</value></data>
+  <data name="RecordingsHeader.Text" xml:space="preserve"><value>Recordings</value></data>
+  <data name="EmptyList.Text" xml:space="preserve"><value>No recordings yet.</value></data>
+  <data name="StateRecording" xml:space="preserve"><value>recording</value></data>
+  <data name="StateInterrupted" xml:space="preserve"><value>cut off, recovered</value></data>
+  <data name="StateFinished" xml:space="preserve"><value>finished</value></data>
+  <data name="CloseWhileRecordingTitle" xml:space="preserve"><value>Stop recording?</value></data>
+  <data name="CloseWhileRecordingBody" xml:space="preserve"><value>A recording is in progress. Closing stops and saves it.</value></data>
+  <data name="CloseWhileRecordingStop" xml:space="preserve"><value>Stop and close</value></data>
+  <data name="CloseWhileRecordingKeep" xml:space="preserve"><value>Keep recording</value></data>
+</root>
