@@ -19,9 +19,20 @@
   <data name="EmptyList.Text" xml:space="preserve"><value>Aún no hay grabaciones.</value></data>
   <data name="StateRecording" xml:space="preserve"><value>grabando</value></data>
   <data name="StateInterrupted" xml:space="preserve"><value>cortada, recuperada</value></data>
-  <data name="StateFinished" xml:space="preserve"><value>terminada</value></data>
   <data name="CloseWhileRecordingTitle" xml:space="preserve"><value>¿Parar la grabación?</value></data>
   <data name="CloseWhileRecordingBody" xml:space="preserve"><value>Se está grabando. Si cierras, la grabación se para y se guarda.</value></data>
   <data name="CloseWhileRecordingStop" xml:space="preserve"><value>Parar y cerrar</value></data>
   <data name="CloseWhileRecordingKeep" xml:space="preserve"><value>Seguir grabando</value></data>
+  <data name="DownloadingModel" xml:space="preserve"><value>Descargando el modelo de transcripción (574 MB, solo la primera vez).</value></data>
+  <data name="Transcribing" xml:space="preserve"><value>Transcribiendo la clase…</value></data>
+  <data name="TranscribingFormat" xml:space="preserve"><value>Transcribiendo «{0}»…</value></data>
+  <data name="TranscriptionFailed" xml:space="preserve"><value>No se pudo transcribir. La grabación está guardada; vuelve a intentarlo.</value></data>
+  <data name="StateTranscribed" xml:space="preserve"><value>transcrita</value></data>
+  <data name="StatePending" xml:space="preserve"><value>pendiente de transcribir</value></data>
+  <data name="StateNotTranscribed" xml:space="preserve"><value>sin transcribir</value></data>
+  <data name="NotTranscribedYet" xml:space="preserve"><value>Esta clase aún no está transcrita. Se hará sola; si hubo un error, pulsa «Reintentar».</value></data>
+  <data name="EmptyTranscript" xml:space="preserve"><value>No se ha reconocido voz en esta grabación.</value></data>
+  <data name="RetryButton.Content" xml:space="preserve"><value>Reintentar</value></data>
+  <data name="WorkBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Progreso</value></data>
+  <data name="NoSelection.Text" xml:space="preserve"><value>Elige una clase de la lista para leerla.</value></data>
 </root>

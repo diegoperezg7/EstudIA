@@ -22,9 +22,13 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Transcribir con la gráfica mediante Vulkan (sirve el driver normal de NVIDIA, AMD o Intel); si no hay, con el
+         procesador (runtime de CPU, que trae EstudIA.Transcription). -->
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../EstudIA.Core/EstudIA.Core.csproj" />
     <ProjectReference Include="../EstudIA.Audio/EstudIA.Audio.csproj" />
+    <ProjectReference Include="../EstudIA.Transcription/EstudIA.Transcription.csproj" />
   </ItemGroup>
 </Project>

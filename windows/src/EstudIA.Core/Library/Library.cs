@@ -56,6 +56,8 @@ public sealed class Library : IDisposable
     private const int SchemaVersion = 1;
     private readonly SqliteConnection _db;
     private SqliteTransaction? _tx;
+    /// <summary>Una conexión, un hilo a la vez: la transcripción guarda en segundo plano mientras la ventana lee.</summary>
+    private readonly Lock _gate = new();
 
     private Library(SqliteConnection db) => _db = db;
 
@@ -110,14 +112,26 @@ public sealed class Library : IDisposable
 
     public Subject AddSubject(string name, string? icon = null)
     {
-        var s = new Subject(Guid.NewGuid(), name.Trim(), icon, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-        Run("insert into subjects (id, name, icon, created_at_ms) values ($id, $name, $icon, $at)",
-            ("$id", Key(s.Id)), ("$name", s.Name), ("$icon", s.Icon), ("$at", s.CreatedAtMs));
+        Subject s;
+        lock (_gate) s = AddSubjectLocked(name, icon);
         Saved?.Invoke();
         return s;
     }
 
+    private Subject AddSubjectLocked(string name, string? icon)
+    {
+        var s = new Subject(Guid.NewGuid(), name.Trim(), icon, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        Run("insert into subjects (id, name, icon, created_at_ms) values ($id, $name, $icon, $at)",
+            ("$id", Key(s.Id)), ("$name", s.Name), ("$icon", s.Icon), ("$at", s.CreatedAtMs));
+        return s;
+    }
+
     public IReadOnlyList<Subject> Subjects()
+    {
+        lock (_gate) return SubjectsLocked();
+    }
+
+    private List<Subject> SubjectsLocked()
     {
         using var cmd = Command("select id, name, icon, created_at_ms from subjects order by name collate nocase");
         using var r = cmd.ExecuteReader();
@@ -130,6 +144,12 @@ public sealed class Library : IDisposable
 
     /// <summary>Guarda la clase entera (campos y segmentos) en una transacción.</summary>
     public void Save(Lecture l)
+    {
+        lock (_gate) SaveLocked(l);
+        Saved?.Invoke();
+    }
+
+    private void SaveLocked(Lecture l)
     {
         using var tx = _tx = _db.BeginTransaction();
         try
@@ -157,24 +177,29 @@ public sealed class Library : IDisposable
         {
             _tx = null;
         }
-        Saved?.Invoke();
     }
 
     /// <summary>Borra la clase del equipo (con sus segmentos). La carpeta del audio no se toca aquí.</summary>
     public void Delete(Guid id)
     {
-        Run("delete from lectures where id = $id", ("$id", Key(id)));
+        lock (_gate) Run("delete from lectures where id = $id", ("$id", Key(id)));
         Saved?.Invoke();
     }
 
-    public Lecture? Get(Guid id) => Load("where l.id = $id", ("$id", Key(id))).FirstOrDefault();
+    public Lecture? Get(Guid id)
+    {
+        lock (_gate) return Load("where l.id = $id", ("$id", Key(id))).FirstOrDefault();
+    }
 
     /// <summary>Todas, de la más reciente a la más antigua.</summary>
-    public IReadOnlyList<Lecture> All() => Load("");
+    public IReadOnlyList<Lecture> All()
+    {
+        lock (_gate) return Load("");
+    }
 
     private List<Lecture> Load(string where, params (string, object?)[] args)
     {
-        var subjects = Subjects().ToDictionary(s => s.Id);
+        var subjects = SubjectsLocked().ToDictionary(s => s.Id);
         var lectures = new List<Lecture>();
         using (var cmd = Command($"""
             select l.id, l.subject_id, l.title, l.recorded_at_ms, l.duration_ms, l.language, l.status, l.summary,

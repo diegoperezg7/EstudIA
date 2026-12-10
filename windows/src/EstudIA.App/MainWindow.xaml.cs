@@ -1,3 +1,5 @@
+using EstudIA.Core.Library;
+using EstudIA.Transcription;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.ApplicationModel.Resources;
 
@@ -7,12 +9,12 @@ public sealed partial class MainWindow : Window
 {
     public MainViewModel ViewModel { get; }
 
-    public MainWindow()
+    public MainWindow(Library library, ModelStore models)
     {
-        ViewModel = new MainViewModel(DispatcherQueue);
+        ViewModel = new MainViewModel(DispatcherQueue, library, models);
         InitializeComponent();
         Title = "EstudIA";
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(720, 640));
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(1040, 720));
 
         // Cerrar la ventana a mitad de una grabación no la pierde (se recupera al abrir), pero se pregunta antes.
         AppWindow.Closing += async (_, e) =>

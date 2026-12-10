@@ -4,59 +4,87 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:EstudIA.App">
 
-  <Grid Background="{ThemeResource PageBackground}" Padding="32,24,32,24" RowSpacing="24">
+  <Grid Background="{ThemeResource PageBackground}" Padding="32,24,32,24" RowSpacing="16" ColumnSpacing="32">
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="400" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
 
-    <TextBlock Grid.Row="0" Text="EstudIA" Style="{StaticResource TitleTextBlockStyle}" />
+    <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="EstudIA" Style="{StaticResource TitleTextBlockStyle}" />
 
-    <StackPanel Grid.Row="1" Spacing="8">
+    <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="8">
       <InfoBar x:Uid="RecoveredBar" IsOpen="{x:Bind ViewModel.HasRecovered, Mode=OneWay}"
                Message="{x:Bind ViewModel.Recovered, Mode=OneWay}" Severity="Informational" />
       <InfoBar x:Uid="NoSoundBar" IsOpen="{x:Bind ViewModel.NoSound, Mode=OneWay}" Severity="Warning" IsClosable="False" />
       <InfoBar x:Uid="ErrorBar" IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
-               Message="{x:Bind ViewModel.Error, Mode=OneWay}" Severity="Error" />
+               Message="{x:Bind ViewModel.Error, Mode=OneWay}" Severity="Error">
+        <InfoBar.ActionButton>
+          <Button x:Uid="RetryButton" Command="{x:Bind ViewModel.RetryCommand}" />
+        </InfoBar.ActionButton>
+      </InfoBar>
+      <InfoBar IsOpen="{x:Bind ViewModel.HasWork, Mode=OneWay}" IsClosable="False" Severity="Informational"
+               Message="{x:Bind ViewModel.Work, Mode=OneWay}">
+        <InfoBar.Content>
+          <ProgressBar x:Uid="WorkBar" Maximum="100" Value="{x:Bind ViewModel.WorkProgress, Mode=OneWay}" Margin="0,0,0,12" />
+        </InfoBar.Content>
+      </InfoBar>
     </StackPanel>
 
-    <!-- Grabar: lo primero y lo más grande. -->
-    <Border Grid.Row="2" BorderBrush="{ThemeResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="24">
-      <Grid ColumnSpacing="24">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Button Grid.Column="0" Style="{StaticResource AccentButtonStyle}" MinWidth="160" MinHeight="48"
-                Content="{x:Bind ViewModel.RecordLabel, Mode=OneWay}" Command="{x:Bind ViewModel.ToggleRecordingCommand}" />
-        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
-          <TextBlock Text="{x:Bind ViewModel.Elapsed, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" />
-          <ProgressBar x:Uid="LevelBar" Maximum="100" Value="{x:Bind ViewModel.Level, Mode=OneWay}"
-                       Visibility="{x:Bind ViewModel.IsRecording, Mode=OneWay}" />
-        </StackPanel>
-      </Grid>
-    </Border>
-
-    <Grid Grid.Row="3" RowSpacing="8">
+    <!-- Izquierda: grabar (lo primero y lo más grande) y la lista de clases. -->
+    <Grid Grid.Row="2" Grid.Column="0" RowSpacing="16">
       <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
-      <TextBlock x:Uid="RecordingsHeader" Style="{StaticResource BodyStrongTextBlockStyle}" />
-      <TextBlock x:Uid="EmptyList" Grid.Row="1" Opacity="0.7"
+      <Border BorderBrush="{ThemeResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="24">
+        <Grid ColumnSpacing="24">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <Button Grid.Column="0" Style="{StaticResource AccentButtonStyle}" MinWidth="144" MinHeight="48"
+                  Content="{x:Bind ViewModel.RecordLabel, Mode=OneWay}" Command="{x:Bind ViewModel.ToggleRecordingCommand}" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+            <TextBlock Text="{x:Bind ViewModel.Elapsed, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" />
+            <ProgressBar x:Uid="LevelBar" Maximum="100" Value="{x:Bind ViewModel.Level, Mode=OneWay}"
+                         Visibility="{x:Bind ViewModel.IsRecording, Mode=OneWay}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+      <TextBlock Grid.Row="1" x:Uid="RecordingsHeader" Style="{StaticResource BodyStrongTextBlockStyle}" />
+      <TextBlock Grid.Row="2" x:Uid="EmptyList" Opacity="0.7" TextWrapping="Wrap"
                  Visibility="{x:Bind ViewModel.ListEmpty, Mode=OneWay}" />
-      <ListView Grid.Row="1" ItemsSource="{x:Bind ViewModel.Recordings}" SelectionMode="None">
+      <ListView Grid.Row="2" ItemsSource="{x:Bind ViewModel.Recordings}" SelectionMode="Single"
+                SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}">
         <ListView.ItemTemplate>
           <DataTemplate x:DataType="local:RecordingRow">
             <StackPanel Padding="0,8,0,8" Spacing="2">
-              <TextBlock Text="{x:Bind Title}" />
+              <TextBlock Text="{x:Bind Title}" TextTrimming="CharacterEllipsis" />
               <TextBlock Text="{x:Bind Detail}" Style="{StaticResource CaptionTextBlockStyle}" Opacity="0.7" />
             </StackPanel>
           </DataTemplate>
         </ListView.ItemTemplate>
       </ListView>
     </Grid>
+
+    <!-- Derecha: la clase elegida, con los minutos para encontrar cada parte. -->
+    <Border Grid.Row="2" Grid.Column="1" BorderBrush="{ThemeResource CardBorder}" BorderThickness="1" CornerRadius="8">
+      <Grid>
+        <TextBlock x:Uid="NoSelection" Opacity="0.7" Margin="24" TextWrapping="Wrap"
+                   Visibility="{x:Bind ViewModel.NoSelection, Mode=OneWay}" />
+        <ScrollViewer Padding="24" Visibility="{x:Bind ViewModel.HasSelection, Mode=OneWay}">
+          <StackPanel Spacing="16">
+            <TextBlock Text="{x:Bind ViewModel.SelectedTitle, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Bind ViewModel.SelectedText, Mode=OneWay}" TextWrapping="Wrap" IsTextSelectionEnabled="True" LineHeight="24" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
   </Grid>
 </Window>
