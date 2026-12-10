@@ -67,7 +67,36 @@ afecta a la web de la boda, que no envía correos:
    usuario `resend`, contraseña la clave de Resend, remitente de un dominio verificado en Resend. El correo integrado
    de Supabase solo envía a los miembros del equipo de Supabase.
 2. **Plantilla «Magic link or OTP»** (Authentication → Emails → Templates, solo editable con SMTP propio): asunto
-   «Tu código de EstudIA» y el cuerpo de `supabase/templates/acceso.html`. La de serie manda un enlace que acabaría
-   en la web de la boda.
+   «Tu código de EstudIA» y el cuerpo de `supabase/templates/acceso.html`. La de serie manda un enlace en vez del
+   código, y ni la app ni la página del conector saben qué hacer con él.
 
 Para probar sin correos, `scripts/test-nube.sh` pide los códigos con la API de administración.
+
+## Conector de ChatGPT
+
+`supabase/functions/estudia-mcp` es un servidor MCP con las mismas tres herramientas y los mismos textos que el MCP
+local de la app (`listar_clases`, `leer_clase`, `buscar`), sobre las clases copiadas a la nube. Solo lee, con el token
+del usuario: RLS y las políticas RESTRICTIVE impiden escribir con un token de OAuth.
+
+- URL del conector: `https://xuljtabikqukpsgflmuj.supabase.co/functions/v1/estudia-mcp`
+- Servidor OAuth 2.1 de Supabase activado (Authentication → OAuth Server), con la página de consentimiento en
+  `<Site URL>/oauth/consent`. El registro dinámico de apps está **apagado**: se enciende solo mientras ChatGPT se
+  registra y se vuelve a apagar.
+- Página de consentimiento: `web/conectar/` (estática, para Vercel). Entra con el código del correo y, antes de pedir
+  permiso, comprueba que la cuenta es de EstudIA.
+
+```bash
+supabase functions deploy estudia-mcp --no-verify-jwt --use-api --project-ref xuljtabikqukpsgflmuj
+deno test --allow-read --allow-env supabase/functions/estudia-mcp/tools_test.ts   # sin red
+scripts/test-conector.sh    # la función publicada, con dos cuentas de prueba
+scripts/test-oauth.sh       # el flujo OAuth completo, como ChatGPT, con un cliente de prueba que se borra al acabar
+```
+
+### Ponerlo en marcha
+
+1. Publicar `web/conectar/` en un proyecto de Vercel propio (Root Directory `web/conectar`, sin build).
+2. Poner su dirección como Site URL (Authentication → URL Configuration). La web de la boda no usa el Site URL.
+3. SMTP y plantilla del correo del código (ver arriba): sin ellos no llega el código.
+4. En ChatGPT: encender «Allow Dynamic OAuth Apps», añadir el conector con la URL de arriba, iniciar sesión con la
+   cuenta de EstudIA y permitir. Después, apagar el registro dinámico.
+5. Para quitar el acceso: borrar la app en Authentication → OAuth Apps (o desconectarla en ChatGPT).

@@ -394,3 +394,8 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # declarative_schema_path = "./declarative"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+# Conector de ChatGPT. Sin verificación del JWT en la pasarela: la hace la propia función (withSupabase), y el
+# descubrimiento OAuth tiene que llegar sin token. Desplegar con `supabase functions deploy estudia-mcp --no-verify-jwt`.
+[functions.estudia-mcp]
+verify_jwt = false

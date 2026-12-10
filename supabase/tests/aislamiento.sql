@@ -70,6 +70,14 @@ begin
   -- La búsqueda ignora tildes y mayúsculas.
   select count(*) into n from estudia.search_segments('LICITO');
   if n <> 1 then raise exception 'búsqueda sin tilde: % resultados', n; end if;
+  select count(*) into n from estudia.search_texts('TUTORIA');
+  if n <> 0 then raise exception 'busca en notas viejas: % resultados', n; end if;
+  select count(*) into n from estudia.search_texts('notas NUEVAS');
+  if n <> 1 then raise exception 'búsqueda en «Mis notas»: % resultados', n; end if;
+  select count(*) into n from estudia.search_texts('resumen', 'civil');
+  if n <> 1 then raise exception 'búsqueda en el resumen por asignatura: % resultados', n; end if;
+  select count(*) into n from estudia.search_texts('resumen', 'otra asignatura');
+  if n <> 0 then raise exception 'filtro de asignatura en search_texts: % resultados', n; end if;
 
   -- El hermano no ve, no busca, no modifica ni borra nada de Ana.
   perform pg_temp.as_user(ids.hermano);
@@ -79,6 +87,8 @@ begin
   if n <> 0 then raise exception 'el hermano ve % segmentos de Ana', n; end if;
   select count(*) into n from estudia.search_segments('contrato');
   if n <> 0 then raise exception 'el hermano encuentra % segmentos de Ana', n; end if;
+  select count(*) into n from estudia.search_texts('notas');
+  if n <> 0 then raise exception 'el hermano encuentra % textos de Ana', n; end if;
   if estudia.lecture_payload(ids.clase_ana) is not null then raise exception 'el hermano descarga la clase de Ana'; end if;
   update estudia.lectures set title = 'pirata' where id = ids.clase_ana;
   delete from estudia.segments where lecture_id = ids.clase_ana;
