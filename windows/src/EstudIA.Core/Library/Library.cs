@@ -108,6 +108,17 @@ public sealed class Library : IDisposable
 
     public void Dispose() => _db.Dispose();
 
+    /// <summary>
+    /// Copia completa y coherente de la biblioteca en un fichero nuevo (no sobrescribe nunca uno que exista). Se usa
+    /// antes de la primera copia a la nube; esa copia no se borra.
+    /// </summary>
+    public void BackupTo(string path)
+    {
+        if (File.Exists(path)) throw new IOException("Ya existe " + path);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+        lock (_gate) Run($"vacuum into '{path.Replace("'", "''")}'");
+    }
+
     // ---- Asignaturas ----
 
     public Subject AddSubject(string name, string? icon = null)

@@ -40,6 +40,7 @@
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
         <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
       <Border BorderBrush="{ThemeResource CardBorder}" BorderThickness="1" CornerRadius="8" Padding="24">
@@ -57,10 +58,38 @@
           </StackPanel>
         </Grid>
       </Border>
-      <TextBlock Grid.Row="1" x:Uid="RecordingsHeader" Style="{StaticResource BodyStrongTextBlockStyle}" />
-      <TextBlock Grid.Row="2" x:Uid="EmptyList" Opacity="0.7" TextWrapping="Wrap"
+      <!-- Cuenta y nube: plegado; lo normal es no tocarlo después de la primera vez. -->
+      <Expander Grid.Row="1" x:Uid="CloudExpander" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+        <StackPanel Spacing="12">
+          <TextBlock x:Uid="CloudExplain" TextWrapping="Wrap" Opacity="0.7" Style="{StaticResource CaptionTextBlockStyle}" />
+          <StackPanel Spacing="8" Visibility="{x:Bind Cloud.AtEmail, Mode=OneWay}">
+            <TextBox x:Uid="CloudEmailBox" Text="{x:Bind Cloud.Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="EmailSmtpAddress" />
+            <Button x:Uid="CloudSendCode" Command="{x:Bind Cloud.SendCodeCommand}" IsEnabled="{x:Bind local:CloudViewModel.Not(Cloud.Busy), Mode=OneWay}" />
+          </StackPanel>
+          <StackPanel Spacing="8" Visibility="{x:Bind Cloud.AtCode, Mode=OneWay}">
+            <TextBlock Text="{x:Bind Cloud.Email, Mode=OneWay}" TextWrapping="Wrap" />
+            <TextBox x:Uid="CloudCodeBox" Text="{x:Bind Cloud.Code, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" InputScope="Number" MaxLength="12" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button x:Uid="CloudVerify" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind Cloud.VerifyCommand}" IsEnabled="{x:Bind local:CloudViewModel.Not(Cloud.Busy), Mode=OneWay}" />
+              <Button x:Uid="CloudOtherEmail" Command="{x:Bind Cloud.BackToEmailCommand}" />
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="8" Visibility="{x:Bind Cloud.AtReady, Mode=OneWay}">
+            <TextBlock Text="{x:Bind Cloud.SignedInAs, Mode=OneWay}" Style="{StaticResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Bind Cloud.Status, Mode=OneWay}" TextWrapping="Wrap" />
+            <Button x:Uid="CloudLinkAndCopy" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind Cloud.LinkAndCopyCommand}"
+                    Visibility="{x:Bind Cloud.NotLinked, Mode=OneWay}" />
+            <HyperlinkButton x:Uid="CloudSignOut" Command="{x:Bind Cloud.SignOutCommand}" Padding="0" />
+          </StackPanel>
+          <ProgressBar IsIndeterminate="True" Visibility="{x:Bind Cloud.Busy, Mode=OneWay}" />
+          <TextBlock Text="{x:Bind Cloud.Problem, Mode=OneWay}" TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                     Visibility="{x:Bind Cloud.HasProblem, Mode=OneWay}" />
+        </StackPanel>
+      </Expander>
+      <TextBlock Grid.Row="2" x:Uid="RecordingsHeader" Style="{StaticResource BodyStrongTextBlockStyle}" />
+      <TextBlock Grid.Row="3" x:Uid="EmptyList" Opacity="0.7" TextWrapping="Wrap"
                  Visibility="{x:Bind ViewModel.ListEmpty, Mode=OneWay}" />
-      <ListView Grid.Row="2" ItemsSource="{x:Bind ViewModel.Recordings}" SelectionMode="Single"
+      <ListView Grid.Row="3" ItemsSource="{x:Bind ViewModel.Recordings}" SelectionMode="Single"
                 SelectedItem="{x:Bind ViewModel.Selected, Mode=TwoWay}">
         <ListView.ItemTemplate>
           <DataTemplate x:DataType="local:RecordingRow">

@@ -50,6 +50,10 @@ public sealed class CloudClient(HttpClient http)
     public async Task<CloudSession> RefreshAsync(CloudSession s, CancellationToken ct = default) =>
         Session(await PostAsync("auth/v1/token?grant_type=refresh_token", new JsonObject { ["refresh_token"] = s.RefreshToken }, null, ct));
 
+    /// <summary>La misma sesión si le queda vida; si no, una renovada.</summary>
+    public async Task<CloudSession> FreshAsync(CloudSession s, CancellationToken ct = default) =>
+        s.ExpiresAt > DateTimeOffset.UtcNow ? s : await RefreshAsync(s, ct);
+
     private static string Normalize(string email) => email.Trim().ToLowerInvariant();
 
     private static CloudSession Session(JsonElement o)

@@ -8,10 +8,12 @@ namespace EstudIA.App;
 public sealed partial class MainWindow : Window
 {
     public MainViewModel ViewModel { get; }
+    public CloudViewModel Cloud { get; }
 
     public MainWindow(Library library, ModelStore models)
     {
         ViewModel = new MainViewModel(DispatcherQueue, library, models);
+        Cloud = new CloudViewModel(DispatcherQueue, library);
         InitializeComponent();
         Title = "EstudIA";
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1040, 720));

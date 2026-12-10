@@ -116,6 +116,23 @@ public sealed class LibraryTests : IDisposable
     }
 
     [Fact]
+    public void BackupIsCompleteAndNeverOverwrites()
+    {
+        var copy = Path.Combine(_dir, "Copias", "antes-de-nube.db");
+        Lecture l;
+        using (var lib = LibraryDb.Open(DbPath))
+        {
+            l = Sample(lib.AddSubject("Civil"));
+            lib.Save(l);
+            lib.BackupTo(copy);
+            Assert.Throws<IOException>(() => lib.BackupTo(copy));
+            lib.Delete(l.Id); // lo que pase después en la biblioteca no toca la copia
+        }
+        using var restored = LibraryDb.Open(copy);
+        Assert.Equal(l.ToCloud().ContentHash, restored.Get(l.Id)!.ToCloud().ContentHash);
+    }
+
+    [Fact]
     public void SavedEventFiresForCloudCopy()
     {
         using var lib = LibraryDb.Open(DbPath);

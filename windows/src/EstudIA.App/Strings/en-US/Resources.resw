@@ -35,4 +35,20 @@
   <data name="RetryButton.Content" xml:space="preserve"><value>Retry</value></data>
   <data name="WorkBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Progress</value></data>
   <data name="NoSelection.Text" xml:space="preserve"><value>Choose a class from the list to read it.</value></data>
+  <data name="CloudExpander.Header" xml:space="preserve"><value>Account and cloud</value></data>
+  <data name="CloudExplain.Text" xml:space="preserve"><value>Optional. Copies your finished classes (text, summary and notes) to your account so you can read them from ChatGPT. Audio never leaves this computer and nothing here is deleted or changed.</value></data>
+  <data name="CloudEmailBox.Header" xml:space="preserve"><value>Your EstudIA account email</value></data>
+  <data name="CloudSendCode.Content" xml:space="preserve"><value>Send code</value></data>
+  <data name="CloudCodeBox.Header" xml:space="preserve"><value>Code from the email</value></data>
+  <data name="CloudVerify.Content" xml:space="preserve"><value>Sign in</value></data>
+  <data name="CloudOtherEmail.Content" xml:space="preserve"><value>Use another email</value></data>
+  <data name="CloudLinkAndCopy.Content" xml:space="preserve"><value>Copy my library to this account</value></data>
+  <data name="CloudSignOut.Content" xml:space="preserve"><value>Sign out</value></data>
+  <data name="CloudBadEmail" xml:space="preserve"><value>Enter a valid email.</value></data>
+  <data name="CloudNotMember" xml:space="preserve"><value>This account does not have access to EstudIA.</value></data>
+  <data name="CloudOtherAccount" xml:space="preserve"><value>This computer’s library is linked to {0}. Nothing is uploaded with this account.</value></data>
+  <data name="CloudReadyToCopy" xml:space="preserve"><value>{0} finished classes ready to copy. A copy of your library is saved first.</value></data>
+  <data name="CloudInCloud" xml:space="preserve"><value>In the cloud: {0} of {1} finished classes. Changes are copied automatically.</value></data>
+  <data name="CloudCopying" xml:space="preserve"><value>Copying and checking: {0} of {1}…</value></data>
+  <data name="CloudBackupFailed" xml:space="preserve"><value>Could not save the library backup, so nothing was uploaded. Check free disk space.</value></data>
 </root>

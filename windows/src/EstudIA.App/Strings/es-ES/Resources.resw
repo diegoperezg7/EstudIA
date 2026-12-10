@@ -35,4 +35,20 @@
   <data name="RetryButton.Content" xml:space="preserve"><value>Reintentar</value></data>
   <data name="WorkBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Progreso</value></data>
   <data name="NoSelection.Text" xml:space="preserve"><value>Elige una clase de la lista para leerla.</value></data>
+  <data name="CloudExpander.Header" xml:space="preserve"><value>Cuenta y nube</value></data>
+  <data name="CloudExplain.Text" xml:space="preserve"><value>Opcional. Copia tus clases terminadas (texto, resumen y notas) a tu cuenta para leerlas desde ChatGPT. El audio no sale de este equipo y en el equipo no se borra ni se cambia nada.</value></data>
+  <data name="CloudEmailBox.Header" xml:space="preserve"><value>Correo de tu cuenta de EstudIA</value></data>
+  <data name="CloudSendCode.Content" xml:space="preserve"><value>Enviar código</value></data>
+  <data name="CloudCodeBox.Header" xml:space="preserve"><value>Código del correo</value></data>
+  <data name="CloudVerify.Content" xml:space="preserve"><value>Entrar</value></data>
+  <data name="CloudOtherEmail.Content" xml:space="preserve"><value>Usar otro correo</value></data>
+  <data name="CloudLinkAndCopy.Content" xml:space="preserve"><value>Copiar mi biblioteca a esta cuenta</value></data>
+  <data name="CloudSignOut.Content" xml:space="preserve"><value>Cerrar sesión</value></data>
+  <data name="CloudBadEmail" xml:space="preserve"><value>Escribe un correo válido.</value></data>
+  <data name="CloudNotMember" xml:space="preserve"><value>Esta cuenta no tiene acceso a EstudIA.</value></data>
+  <data name="CloudOtherAccount" xml:space="preserve"><value>La biblioteca de este equipo está vinculada a {0}. Con esta cuenta no se sube nada.</value></data>
+  <data name="CloudReadyToCopy" xml:space="preserve"><value>{0} clases terminadas listas para copiar. Antes se guarda una copia de tu biblioteca.</value></data>
+  <data name="CloudInCloud" xml:space="preserve"><value>En la nube: {0} de {1} clases terminadas. Los cambios se copian solos.</value></data>
+  <data name="CloudCopying" xml:space="preserve"><value>Copiando y comprobando: {0} de {1}…</value></data>
+  <data name="CloudBackupFailed" xml:space="preserve"><value>No se pudo guardar la copia de la biblioteca, así que no se ha subido nada. Comprueba el espacio libre.</value></data>
 </root>
