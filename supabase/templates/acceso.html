@@ -1,8 +1,57 @@
 <!-- Plantilla «Magic link or OTP» de Auth (Emails → Templates). Asunto: Tu código de EstudIA
      Solo se puede editar con SMTP propio (ver supabase/README.md). Lleva el código y no el enlace: la app y la
-     página del conector piden el código; un enlace no les sirve. -->
-<div style="font-family: -apple-system, 'Inter', 'Helvetica Neue', Arial, sans-serif; color: #111111; max-width: 480px;">
-  <p style="font-size: 16px; margin: 0 0 16px;">Tu código para entrar en EstudIA:</p>
-  <p style="font-size: 32px; font-weight: 600; letter-spacing: 4px; margin: 0 0 16px;">{{ .Token }}</p>
-  <p style="font-size: 14px; color: #555555; margin: 0;">Escríbelo en EstudIA, en Ajustes → Cuenta y nube. Caduca en una hora. Si no lo has pedido tú, ignora este correo.</p>
-</div>
+     página del conector piden el código; un enlace no les sirve. Colores de la app (Theme.swift): índigo #4D57DF a
+     violeta #7C3AED, tarjeta blanca con borde #E6E1FA, resaltado #EFE7FF, tinta #181B49. Con tablas y estilos en
+     línea, que es lo que respetan Gmail, Outlook y Apple Mail. El icono se sirve desde la página de conexión. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>Tu código de EstudIA</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #FBFAFF;">
+  <div style="display: none; max-height: 0; overflow: hidden;">Tu código para entrar en EstudIA: {{ .Token }}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #FBFAFF;">
+    <tr>
+      <td align="center" style="padding: 32px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+               style="max-width: 480px; background-color: #FFFFFF; border: 1px solid #E6E1FA; border-radius: 16px; overflow: hidden;">
+          <tr>
+            <td style="background-color: #4D57DF; background-image: linear-gradient(135deg, #4D57DF 0%, #7C3AED 100%); padding: 24px 32px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="vertical-align: middle; padding-right: 12px;">
+                    <img src="https://diegoperezg7.github.io/EstudIA/oauth/consent/icono.png" width="40" height="40" alt=""
+                         style="display: block; border: 0; border-radius: 10px;">
+                  </td>
+                  <td style="vertical-align: middle; font-family: 'Inter', -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; font-size: 20px; font-weight: 600; color: #FFFFFF;">
+                    EstudIA
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 32px; font-family: 'Inter', -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; color: #181B49;">
+              <p style="margin: 0 0 8px; font-size: 20px; font-weight: 600;">Tu código de acceso</p>
+              <p style="margin: 0 0 24px; font-size: 15px; line-height: 22px; color: #4A4E7A;">Escríbelo donde te lo ha pedido: en EstudIA, en Ajustes → Cuenta y nube, o en la página para conectar ChatGPT.</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="background-color: #EFE7FF; border: 1px solid #E6E1FA; border-radius: 12px; padding: 20px 12px;
+                             font-family: 'SF Mono', Menlo, Consolas, 'Courier New', monospace; font-size: 34px; font-weight: 600; letter-spacing: 6px; color: #4D57DF;">
+                    {{ .Token }}
+                  </td>
+                </tr>
+              </table>
+              <p style="margin: 24px 0 0; font-size: 13px; line-height: 20px; color: #6B6F96;">Caduca en una hora y solo sirve una vez. Si no lo has pedido tú, ignora este correo: sin el código nadie puede entrar.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
