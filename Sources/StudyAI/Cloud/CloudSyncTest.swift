@@ -46,13 +46,22 @@ enum CloudSyncTest {
             expect(inCloud == nil, "«\(l.displayTitle)» no está en la nube antes de vincular")
         }
 
-        // 2. Vincular: copia completa conservada y todo subido y comprobado.
+        // 2. Vincular con un piloto de 2 clases: copia completa conservada; solo suben esas 2.
+        sync.pilotLimit = 2
         await sync.linkAndCopy()
         let backups = (try? FileManager.default.contentsOfDirectory(atPath: Store.backupsDirectory.path)) ?? []
         let kept = backups.filter { $0.hasPrefix("antes-de-nube") }
         expect(kept.count == 1 && FileManager.default.fileExists(atPath: Store.backupsDirectory.appending(path: kept[0]).appending(path: ".conservar").path),
                "antes de copiar queda una copia completa marcada para no borrarse (\(kept))")
         let copyable = lectures.filter { $0.status == .ready || $0.status == .transcriptOnly }
+        expect(sync.pushedLastRun == 2 && sync.verified == 2, "el piloto sube y comprueba solo 2 clases (\(sync.pushedLastRun), \(sync.verified))")
+        for l in copyable.dropFirst(2) {
+            expect(try await CloudClient.download(l.uuid!, session: session) == nil, "«\(l.displayTitle)», fuera del piloto, aún no está en la nube")
+        }
+        // Lo mismo que tras un corte a mitad de copia: al seguir, solo sube lo que faltaba.
+        sync.pilotLimit = nil
+        await sync.sync()
+        expect(sync.pushedLastRun == copyable.count - 2, "al seguir sube solo las \(copyable.count - 2) que faltaban, sin repetir (subió \(sync.pushedLastRun))")
         expect(sync.problem == nil, "sin problemas al copiar (\(sync.problem ?? ""))")
         expect(sync.copyable == copyable.count && sync.verified == copyable.count,
                "\(sync.verified) de \(sync.copyable) clases copiadas y comprobadas; se esperaban \(copyable.count)")

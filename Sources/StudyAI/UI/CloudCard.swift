@@ -42,23 +42,28 @@ struct CloudCard: View {
             HStack {
                 TextField("Tu correo", text: $email).textFieldStyle(.roundedBorder).disabled(codeSent)
                     .textContentType(.emailAddress).frame(maxWidth: 280)
+                    .onSubmit { if email.contains("@") { sendCode() } }
                 if !codeSent {
-                    Button("Enviar código") { run { try await sync.sendCode(to: email); codeSent = true } }
+                    Button("Enviar código", action: sendCode)
                         .buttonStyle(ProminentButtonStyle()).disabled(busy || !email.contains("@"))
                 }
             }
             if codeSent {
                 HStack {
-                    TextField("Código de 6 cifras", text: $code).textFieldStyle(.roundedBorder).frame(maxWidth: 160)
+                    TextField("Código del correo", text: $code).textFieldStyle(.roundedBorder).frame(maxWidth: 160)
                         .textContentType(.oneTimeCode)
                         .onSubmit(enter)
-                    Button("Entrar", action: enter).buttonStyle(ProminentButtonStyle()).disabled(busy || code.count < 6)
+                    Button("Entrar", action: enter).buttonStyle(ProminentButtonStyle()).disabled(busy || code.filter(\.isNumber).count < 6)
                     Button("Cambiar correo") { codeSent = false; code = "" }
                 }
                 Text("Te hemos enviado un código a \(email). Puede tardar un minuto.").font(.caption).foregroundStyle(.secondary)
             }
             if busy { ProgressView().controlSize(.small) }
         }
+    }
+
+    private func sendCode() {
+        run { try await sync.sendCode(to: email); codeSent = true }
     }
 
     private func enter() {
@@ -104,6 +109,8 @@ struct CloudCard: View {
                 ProgressView(value: Double(done), total: Double(max(total, 1))) {
                     Text("Copiando y comprobando: \(done) de \(total) clases").font(.caption)
                 }
+            case _ where sync.copyable == 0:
+                Label("Aún no hay clases terminadas que copiar", systemImage: "icloud").font(.callout).foregroundStyle(.secondary)
             default:
                 Label(sync.verified == sync.copyable
                       ? "\(sync.verified) clases copiadas y comprobadas"

@@ -57,3 +57,17 @@ scripts/test-nube.sh                   # la app copia la biblioteca de prueba co
    ```sql
    insert into estudia.members (user_id) select id from auth.users where email = 'correo@ejemplo.com';
    ```
+
+## Correo del código de acceso
+
+La app entra con un código por correo (8 cifras, caduca en una hora). Dos cosas, las dos en el panel y ninguna
+afecta a la web de la boda, que no envía correos:
+
+1. **SMTP propio** (Authentication → Emails → SMTP Settings), con Resend: host `smtp.resend.com`, puerto 465,
+   usuario `resend`, contraseña la clave de Resend, remitente de un dominio verificado en Resend. El correo integrado
+   de Supabase solo envía a los miembros del equipo de Supabase.
+2. **Plantilla «Magic link or OTP»** (Authentication → Emails → Templates, solo editable con SMTP propio): asunto
+   «Tu código de EstudIA» y el cuerpo de `supabase/templates/acceso.html`. La de serie manda un enlace que acabaría
+   en la web de la boda.
+
+Para probar sin correos, `scripts/test-nube.sh` pide los códigos con la API de administración.

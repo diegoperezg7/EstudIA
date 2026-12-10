@@ -35,6 +35,8 @@ import SwiftData
     private(set) var lastSync: Date?
     /// Clases subidas en la última pasada (las que no cambiaron no se suben).
     private(set) var pushedLastRun = 0
+    /// Piloto: subir solo las N clases más antiguas (STUDYAI_CLOUD_LIMIT=3). Al quitarlo, sigue con el resto.
+    @ObservationIgnored var pilotLimit = ProcessInfo.processInfo.environment["STUDYAI_CLOUD_LIMIT"].flatMap(Int.init)
     /// Lo que salió mal en la última pasada, en una frase para Ana.
     private(set) var problem: String?
 
@@ -102,10 +104,10 @@ import SwiftData
         Task { await checkMembership(); await sync() }
     }
 
-    private func scheduleSync() {
+    private func scheduleSync(after delay: Duration = .seconds(10)) {
         pending?.cancel()
         pending = Task {
-            try? await Task.sleep(for: .seconds(10))
+            try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
             await sync()
         }
@@ -126,7 +128,7 @@ import SwiftData
 
     func signIn(email: String, code: String) async throws {
         let s = try await CloudClient.verify(email: email.trimmingCharacters(in: .whitespaces).lowercased(),
-                                             code: code.trimmingCharacters(in: .whitespaces))
+                                             code: code.filter(\.isNumber))
         session = s
         CloudSessionStore.save(s)
         phase = .signedOut
@@ -220,8 +222,7 @@ import SwiftData
         let all = (try? context.fetch(FetchDescriptor<Lecture>())) ?? []
         // Lo que está grabándose o procesándose se sube cuando termine.
         let lectures = all.filter { $0.uuid != nil && ($0.status == .ready || $0.status == .transcriptOnly) && !initial.removed.contains($0.uuid!.uuidString) }
-        let limit = ProcessInfo.processInfo.environment["STUDYAI_CLOUD_LIMIT"].flatMap(Int.init) // piloto: las N primeras
-        let candidates = Array(lectures.sorted { $0.createdAt < $1.createdAt }.prefix(limit ?? .max))
+        let candidates = Array(lectures.sorted { $0.createdAt < $1.createdAt }.prefix(pilotLimit ?? .max))
         let cloud = candidates.map { ($0, $0.cloudLecture) }
         let todo = cloud.filter { initial.pushed[$0.0.uuid!.uuidString] != $0.1.contentHash }
         copyable = cloud.count
@@ -262,7 +263,8 @@ import SwiftData
             }
             lastSync = .now
         } catch {
-            problem = "Copia en pausa: \(error.localizedDescription) Se reintentará sola."
+            problem = "Copia en pausa: \(error.localizedDescription) Se reintentará sola en unos minutos."
+            scheduleSync(after: .seconds(300))
         }
     }
 }
