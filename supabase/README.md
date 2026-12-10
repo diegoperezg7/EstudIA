@@ -82,8 +82,9 @@ del usuario: RLS y las políticas RESTRICTIVE impiden escribir con un token de O
 - Servidor OAuth 2.1 de Supabase activado (Authentication → OAuth Server), con la página de consentimiento en
   `<Site URL>/oauth/consent`. El registro dinámico de apps está **apagado**: se enciende solo mientras ChatGPT se
   registra y se vuelve a apagar.
-- Página de consentimiento: `web/conectar/` (estática, para Vercel). Entra con el código del correo y, antes de pedir
-  permiso, comprueba que la cuenta es de EstudIA.
+- Página de consentimiento: `web/conectar/`, publicada en GitHub Pages desde la rama `gh-pages`
+  (https://diegoperezg7.github.io/EstudIA/oauth/consent/). Es lo único publicado: ChatGPT la abre una vez al conectar.
+  Entra con el código del correo y, antes de pedir permiso, comprueba que la cuenta es de EstudIA.
 
 ```bash
 supabase functions deploy estudia-mcp --no-verify-jwt --use-api --project-ref xuljtabikqukpsgflmuj
@@ -94,8 +95,9 @@ scripts/test-oauth.sh       # el flujo OAuth completo, como ChatGPT, con un clie
 
 ### Ponerlo en marcha
 
-1. Publicar `web/conectar/` en un proyecto de Vercel propio (Root Directory `web/conectar`, sin build).
-2. Poner su dirección como Site URL (Authentication → URL Configuration). La web de la boda no usa el Site URL.
+1. Publicar `web/conectar/` en la rama `gh-pages` (solo esa carpeta, sin historia del resto del repo):
+   `git push origin "$(git commit-tree HEAD:web/conectar -m 'Página de conexión'):refs/heads/gh-pages" --force`
+2. Site URL `https://diegoperezg7.github.io/EstudIA` (Authentication → URL Configuration). La web de la boda no lo usa.
 3. SMTP y plantilla del correo del código (ver arriba): sin ellos no llega el código.
 4. En ChatGPT: encender «Allow Dynamic OAuth Apps», añadir el conector con la URL de arriba, iniciar sesión con la
    cuenta de EstudIA y permitir. Después, apagar el registro dinámico.
