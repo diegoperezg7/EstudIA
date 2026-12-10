@@ -7,9 +7,11 @@ struct StudyAIApp: App {
     @State private var session: RecordingSession
     @State private var processor: LectureProcessor
 
+    /// La biblioteca, abierta antes de arrancar la interfaz (ver `LibraryGuard`).
+    nonisolated(unsafe) static var library: ModelContainer!
+
     init() {
-        let container: ModelContainer
-        do { container = try Store.container() } catch { fatalError("No se pudo abrir la base de datos: \(error)") }
+        let container: ModelContainer = Self.library
         self.container = container
         let session = RecordingSession(context: container.mainContext)
         let processor = LectureProcessor(context: container.mainContext)
@@ -20,6 +22,7 @@ struct StudyAIApp: App {
         _processor = State(initialValue: processor)
         Self.recoverInterruptedRecordings(container.mainContext)
         Store.mergeShortParagraphs(container.mainContext)
+        Store.assignStableIDs(container.mainContext)
         AppDelegate.session = session
         ClassDetector.shared.start(session: session)
         _ = Updates.controller
